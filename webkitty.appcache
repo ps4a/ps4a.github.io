@@ -26,7 +26,7 @@ src/ps4/afterglow.js
 src/ps4/payload.bin
 
 FALLBACK:
-/p42/ /p42/index.html
+/ /index.html
 
 NETWORK:
 *
