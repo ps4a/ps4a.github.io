@@ -2,7 +2,7 @@
 
 مستضيف ثغرة PS4 يعمل تلقائيًا عند فتح الصفحة من متصفح الجهاز، بمحرك **Wobkot** الذي يغطي كل إصدارات **9.00 حتى 14.02**.
 
-- **الرابط:** https://ps4a.github.io/p42/
+- **الرابط:** https://ps4a.github.io/
 - **المحرك الأساسي:** Wobkot لـ ufm42 (رخصة MIT — انظر `LICENSE-wobkot.txt`) — واجهة WebKit بثغرات JSC أحدث + ثغرة نواة Afterglow، ويشغّل GoldHEN مباشرة داخل النواة بلا بينلودر خارجي.
 - **الحمولة:** GoldHEN v2.4b18.14 (`src/ps4/payload.bin`).
 - **محركات احتياطية:** Slopkit Afterglow (`jb.html`) لـ14.00/14.02 وRelapse (`jb13.html`) لـ11.00 و13.00–13.52.
