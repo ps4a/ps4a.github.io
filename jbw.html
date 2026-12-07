@@ -81,6 +81,9 @@
 </script>
 <script>
 (function () {
+  /* ثوابت سلاسل WebKitty 2.0 التي يتوقعها محرك Wobkot */
+  window.EXPLOIT_CHAINS = { WOBKOT_LAPSE: 10, WOBKOT_AFTERGLOW: 11 };
+
   /* تخزين بسيط يفهمه محرك Wobkot */
   window.storage = {
     getNumber: function (k) { try { return Number(localStorage.getItem(k) || 0); } catch (e) { return 0; } },

@@ -1,5 +1,5 @@
 /* WebKitty Lite — Service Worker */
-var CACHE_NAME = "webkitty-1402-v20";
+var CACHE_NAME = "webkitty-1402-v21";
 var ASSETS = [
   "./",
   "./index.html",
