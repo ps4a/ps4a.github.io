@@ -68,7 +68,7 @@
 <script>
 (function () {
   "use strict";
-  var PAYLOAD = "./payloads/goldhen.bin";
+  var PAYLOAD = "./src/ps4/payload.bin";
   var ua = navigator.userAgent || "";
   var isPS4 = ua.indexOf("PlayStation 4") !== -1;
   var m = ua.match(/PlayStation\s+4[\/ ](\d+)\.(\d+)/);
@@ -78,6 +78,7 @@
   var is14 = /^14\.(00|02)$/.test(fw || "");
   var major = m ? parseInt(m[1], 10) : 0;
   var ok = !!m && (major >= 9 && major < 14 || (major === 14 && /^14\.(00|02)$/.test(fw)));
+  var useRelapse = /^11\.00$/.test(fw || "");
 
   function setPill(id, text, cls) {
     var el = $(id);
@@ -87,7 +88,7 @@
 
   setPill("dev", isPS4 ? "PlayStation 4" : "ليس PS4", isPS4 ? "ok" : "bad");
   setPill("fw", fw || "غير معروف", ok ? "gold" : (fw ? "bad" : "dim"));
-  setPill("chain", ok ? "Wobkot" : "—", ok ? "gold" : "dim");
+  setPill("chain", ok ? (useRelapse ? "Relapse" : "Wobkot") : "—", ok ? "gold" : "dim");
 
   var visitKey = "ps4a_mashtal_visits_v1";
   var visits = 1;
@@ -105,7 +106,7 @@
   function go() {
     try { sessionStorage.setItem("payload_path", PAYLOAD); } catch (e) {}
     /* بلا معاملات في الرابط: الكاش يطابق العناوين حرفيًا */
-    location.replace("jbw.html");
+    location.replace(useRelapse ? "jb13.html" : "jbw.html");
   }
 
   var done = false;

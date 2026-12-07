@@ -50,9 +50,9 @@
   } catch (e) {}
   if (!p) {
     try {
-      p = sessionStorage.getItem("payload_path") || "./payloads/goldhen.bin";
+      p = sessionStorage.getItem("payload_path") || "./src/ps4/payload.bin";
       sessionStorage.setItem("payload_path", p);
-    } catch (e) { p = "./payloads/goldhen.bin"; }
+    } catch (e) { p = "./src/ps4/payload.bin"; }
   }
   window.log("[i] بلاي ستور المشتل — 07749932347 — جميع الحقوق محفوظة 2026");
   window.log("[*] الحزمة: " + p);
