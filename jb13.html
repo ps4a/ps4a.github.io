@@ -67,6 +67,22 @@
   };
 })();
 </script>
+<script>
+(function () {
+  function logText() {
+    if (window.__jbLog) return window.__jbLog();
+    var c = document.getElementById("console");
+    return c ? c.textContent : "";
+  }
+  var startLen = logText().length;
+  setTimeout(function () {
+    if (logText().length <= startLen + 5) {
+      if (window.log) window.log("[!] المحرك لم يبدأ: تعذّر تحميل ملفات المحرك (كاش ناقص أو فتح بدون إنترنت). أعد فتح الموقع وأنت متصل حتى تظهر «جاهز ✓» ثم أعد المحاولة.", "red");
+      if (window.__quietFail) window.__quietFail("لم يبدأ المحرك — افتح الموقع متصلًا حتى يكتمل الكاش");
+    }
+  }, 7000);
+})();
+</script>
 <script type="module" src="./src/relapse/jb.js"></script>
 <script src="js/quiet.js"></script>
 </body>
