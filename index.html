@@ -103,6 +103,7 @@
   function setState(cls, html) { boot.className = "status " + cls; boot.innerHTML = html; }
 
   function go() {
+    try { sessionStorage.removeItem("jb_attempt"); } catch (e) {}
     try { sessionStorage.setItem("payload_path", PAYLOAD); } catch (e) {}
     /* بلا معاملات في الرابط: الكاش يطابق العناوين حرفيًا */
     location.replace("jbw.html");

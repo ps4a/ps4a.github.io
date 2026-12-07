@@ -9,6 +9,7 @@
   function ok() {
     if (done) return;
     done = true;
+    try { sessionStorage.removeItem("jb_attempt"); } catch (e) {}
     if (boot) {
       boot.className = "status success";
       boot.textContent = "تم التشغيل بنجاح ✓";
@@ -19,8 +20,23 @@
     }
   }
 
-  function bad(msg) {
+  function bad(msg, noRetry) {
     if (done) return;
+
+    /* إعادة محاولة تلقائية عند فشل سباق النواة (فشل مؤقت شائع في ثغرة Lapse) */
+    if (!noRetry && boot && /لم تكتمل العملية/.test(msg)) {
+      var n = 0;
+      try { n = parseInt(sessionStorage.getItem("jb_attempt") || "0", 10) || 0; } catch (e) {}
+      if (n < 2) {
+        try { sessionStorage.setItem("jb_attempt", String(n + 1)); } catch (e) {}
+        boot.className = "status loading";
+        boot.innerHTML = '<span class="spin"></span>إعادة المحاولة تلقائيًا (' + (n + 2) + "/3)…";
+        if (bar) { bar.className = ""; bar.textContent = "محاولة جديدة خلال لحظات — لا تغلق الصفحة."; }
+        setTimeout(function () { location.reload(); }, 1200);
+        return;
+      }
+    }
+
     done = true;
     if (boot) {
       boot.className = "status error";
