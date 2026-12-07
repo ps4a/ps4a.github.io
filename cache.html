@@ -102,17 +102,18 @@
   }
 
   var FILES = [
-    ["index.html", "index.html"], ["jb.html", "jb.html"], ["jb13.html", "jb13.html"],
+    ["index.html", "index.html"], ["jbw.html", "صفحة التنفيذ"], ["jb13.html", "Relapse احتياطي"],
     ["help.html", "help.html"], ["payloads.html", "payloads.html"], ["goldhen.html", "شرح GoldHEN"], ["cache.html", "cache.html"],
-    ["css/ps4a.css", "التصميم"], ["img/logo.jpg", "الشعار"], ["img/logo-sm.jpg", "شعار صغير"], ["js/shim.js", "shim"],
-    ["js/quiet.js", "شاشة الحالة"],
-    ["jbw.html", "صفحة Wobkot"], ["src/main.js", "Wobkot main"], ["src/misc.js", "Wobkot misc"],
-    ["src/userland.js", "Wobkot userland"], ["src/kernel.js", "Wobkot kernel"],
-    ["src/thread.js", "Wobkot thread"],
-    ["src/ps4/impl.js", "إزاحات 9.00–14.02"], ["src/ps4/afterglow.js", "Afterglow kernel"],
-    ["src/ps4/payload.bin", "حمولة GoldHEN"],
-    ["src/relapse/bundle.js", "Relapse 11.00 (مجمّع)"], ["src/relapse/rpc_worker.js", "عامل Relapse"],
-    ["src/kpatches/1100.bin", "باتش 11.00"]
+    ["css/ps4a.css", "التصميم"], ["img/logo.jpg", "الشعار"], ["img/logo-sm.jpg", "شعار صغير"],
+    ["js/shim.js", "shim"], ["js/quiet.js", "شاشة الحالة"],
+    ["src/wobkot/main.js", "Wobkot main"], ["src/wobkot/misc.js", "Wobkot misc"],
+    ["src/wobkot/userland.js", "Wobkot userland"], ["src/wobkot/kernel.js", "Wobkot kernel"],
+    ["src/wobkot/lapse.js", "ثغرة Lapse"], ["src/wobkot/ps4/impl.js", "إزاحات 9.00–14.02"],
+    ["src/wobkot/ps4/afterglow.js", "ثغرة Afterglow"],
+    ["src/kpatches/900.bin", "باتش 9.00"], ["src/kpatches/1100.bin", "باتش 11.00"],
+    ["src/kpatches/1200.bin", "باتش 12.00"], ["src/kpatches/1402.bin", "باتش 14.02"],
+    ["payloads/goldhen.bin", "حمولة GoldHEN"],
+    ["src/relapse/bundle.js", "Relapse (احتياطي)"], ["src/relapse/rpc_worker.js", "عامل Relapse"]
   ];
   var okCount = 0, list = $("list");
   $("files").textContent = "0/" + FILES.length;

@@ -79,7 +79,24 @@
   }, 7000);
 })();
 </script>
-<script src="src/main.js"></script>
+<script>
+(function () {
+  /* تخزين بسيط يفهمه محرك Wobkot */
+  window.storage = {
+    getNumber: function (k) { try { return Number(localStorage.getItem(k) || 0); } catch (e) { return 0; } },
+    setNumber: function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  };
+  var m = (navigator.userAgent || "").match(/PlayStation\s+4[\/ ](\d+)\.(\d+)/);
+  var fw = m ? parseFloat(m[1] + "." + m[2]) : 0;
+  /* 10 = Wobkot Lapse (9.00-12.02) · 11 = Wobkot Afterglow (12.50-14.02) */
+  var chain = (fw > 0 && fw <= 12.02) ? 10 : 11;
+  try { localStorage.setItem("exploitChain", String(chain)); } catch (e) {}
+  try { sessionStorage.setItem("payload_path", "./payloads/goldhen.bin"); } catch (e) {}
+  var sub = document.querySelector(".run-sub span");
+  if (sub) sub.textContent = "Wobkot " + (chain === 10 ? "Lapse" : "Afterglow") + " · " + (m ? m[1] + "." + m[2] : "9.00 – 14.02");
+})();
+</script>
+<script src="src/wobkot/main.js"></script>
 <script src="js/quiet.js"></script>
 </body>
 </html>
