@@ -39,7 +39,7 @@
         if (savedColor) {
             document.getElementById('color-stylesheet').setAttribute('href', './includes/css/colors/' + savedColor + '.css');
         }
-        try { if(!localStorage.getItem('language')) localStorage.setItem('language','ar'); localStorage.setItem('dontHTTPS','1'); if(localStorage.getItem('autoJb')===null) localStorage.setItem('autoJb','1'); if(localStorage.getItem('autoJbRetry')===null) localStorage.setItem('autoJbRetry','1'); if(localStorage.getItem('autoJbTimer')===null) localStorage.setItem('autoJbTimer','3'); } catch(e) {}
+        try { if(!localStorage.getItem('language')) localStorage.setItem('language','ar'); localStorage.setItem('dontHTTPS','1'); if(localStorage.getItem('autoJb')===null) localStorage.setItem('autoJb','1'); if(localStorage.getItem('jailbreakFlavor')===null) localStorage.setItem('jailbreakFlavor','nexHEN'); if(localStorage.getItem('autoJbRetry')===null) localStorage.setItem('autoJbRetry','1'); if(localStorage.getItem('autoJbTimer')===null) localStorage.setItem('autoJbTimer','3'); } catch(e) {}
         var rtlLangs = ["ar", "fa"];
         if (rtlLangs.indexOf(localStorage.getItem('language')) !== -1)
             document.dir = "rtl";
