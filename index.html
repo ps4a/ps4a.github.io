@@ -955,7 +955,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
       '<h1>بلاي ستور المشتل</h1>'+
       '<p class="tag">مستضيف الثغرة · PS4 9.00 – 14.02</p>'+
       '<div class="pills"><span class="pill" id="ps4a-fw">النظام: —</span>'+
-      '<span class="pill" id="ps4a-hen">الحمولة: —</span>'+
+      '<span class="pill" id="ps4a-hen">الثغرة: —</span>'+
+      '<span class="pill" id="ps4a-payload">الحمولة: —</span>'+
       '<span class="pill gold" id="ps4a-auto">تهكير تلقائي</span></div>'+
       '<div id="ps4a-status">جارٍ التحضير…</div>'+
       '<div id="ps4a-sub"></div>'+
@@ -971,7 +972,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
       var fw=txt('PS4FW'), hen=txt('exploitChainLabel');
       var fm=fw.match(/(\d+\.\d+)/);if(fm){document.getElementById('ps4a-fw').textContent='النظام '+fm[1];}
       if(hen){document.getElementById('ps4a-hen').textContent=hen.replace(/^Wobkot\s*/i,'Wobkot ').slice(0,28);}
-      var fl=localStorage.getItem('jailbreakFlavor')||'';if(fl){document.getElementById('ps4a-payload').textContent=fl;}
+      var fl=localStorage.getItem('jailbreakFlavor')||'';var pe=document.getElementById('ps4a-payload');if(fl&&pe){pe.textContent=fl;}
       var c=txt('click-to-start-text');
       if(c){status.textContent=c;}
       var log=(document.getElementById('console')||{}).textContent||'';
