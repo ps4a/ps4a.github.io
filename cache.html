@@ -1,143 +1,99 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" manifest="webkitty.appcache">
+<html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050810">
-<title>فحص الكاش — بلاي ستور المشتل</title>
-<link rel="icon" href="img/logo-sm.jpg">
-<link rel="stylesheet" href="css/ps4a.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <title>WebKitty - Caching</title>
+    <meta name="author" content="ArabPixel">
+    <link rel="stylesheet" href="./includes/css/colors/default.css">
+    <link rel="stylesheet" href="./includes/css/layouts/index.css">
+    <link rel="stylesheet" href="./includes/css/cache.css">
 </head>
-<body>
-<div class="wrap doc">
-  <header class="brand" style="margin-bottom:16px">
-    <img class="logo-img" src="img/logo.jpg" style="width:86px;height:86px" alt="بلاي ستور المشتل">
-    <h1 style="margin-top:12px">فحص <span class="accent">الكاش</span></h1>
-    <p class="sub" style="margin:4px 0 0">تأكّد أن الموقع جاهز للعمل بدون إنترنت قبل أن تفصل الشبكة</p>
-  </header>
 
-  <div class="card">
-    <h2>حالة التخزين المحلي</h2>
-    <div class="row"><span class="k">دعم AppCache</span><span class="pill dim" id="acSupport">—</span></div>
-    <div class="row"><span class="k">حالة الكاش</span><span class="pill dim" id="acState">—</span></div>
-    <div class="row"><span class="k">الاتصال</span><span class="pill dim" id="net">—</span></div>
-    <div class="row"><span class="k">الملفات المحفوظة</span><span class="pill gold" id="files">—</span></div>
-    <div class="status loading" id="verdict" style="margin-top:14px;margin-bottom:0">
-      <span class="spin"></span>جارٍ الفحص…
-    </div>
-  </div>
+<body class="bg-gray-900 text-white">
+    <main class="mainContainer">
+        <section class="cache-screen">
+            <div class="cache-title">Caching WebKitty</div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="cache-subtitle" id="cacheStatus">Preparing...</div>
+        </section>
+        <div class="absolute bottom-10 text-center w-full">Firmware-Based Caching System</div>
+        <div id="fwElement" style="bottom: 1rem;" class="absolute text-center w-full"></div>
+    </main>
 
-  <div class="card">
-    <h2>خطوات التحضير</h2>
-    <ol>
-      <li>افتح الموقع والجهاز <b>متصل بالإنترنت</b>.</li>
-      <li>انتظر حتى تظهر هنا كلمة <b>جاهز ✓</b> (أول مرة قد تأخذ 10–30 ثانية).</li>
-      <li>افتح الصفحة الرئيسية مرة أخرى ثم أطفئ الإنترنت وأعد تشغيل الجهاز للتجربة.</li>
-    </ol>
-    <p class="tip">إذا ظهر <b>«تعذّر»</b> وأنت متصل، أعد تحميل هذه الصفحة مرة أو مرتين حتى يكتمل التنزيل.</p>
-  </div>
+    <iframe id="cacheFrame" src="about:blank"></iframe>
 
-  <div class="card">
-    <h2>الملفات</h2>
-    <div class="grid" id="list"></div>
-  </div>
+    <script src="./includes/js/storage.js"></script>
+    <script src="./includes/js/testMode.js"></script>
+    <script src="./includes/js/firmware.js"></script>
+    <script>
+        var fwVersion = getPs4FwVersion();
+        var targetPage = getCachePage(fwVersion);
 
-  <a class="back" href="index.html">رجوع للرئيسية</a>
+        var statusEl = document.getElementById('cacheStatus');
+        var fillEl = document.getElementById('progressFill');
+        var frame = document.getElementById('cacheFrame');
 
-  <footer class="footer">
-    <div class="dev">تصميم وتطوير : ( بلاي ستور المشتل )</div>
-    <div class="contact">رقم هاتفنا : <span dir="ltr"><a href="tel:07749932347">07749932347</a> - <a href="tel:07733340622">07733340622</a></span></div>
-    <div class="loc">موقعنا : بغداد - المشتل - شارع الكوسترات</div>
-    <div class="rights">جميع الحقوق محفوظة &copy; 2026</div>
-  </footer>
-</div>
+        // display firmware
+        document.getElementById('fwElement').textContent = 'Firmware ' + fwVersion
+        // Listen for postMessages from the iframe (iframe_cache.js)
+        window.addEventListener('message', function (event) {
+            var data = event.data;
+            if (!data || !data.type) return;
 
-<script>
-(function () {
-  "use strict";
-  var $ = function (id) { return document.getElementById(id); };
-  var ac = window.applicationCache;
-  var NAMES = { 0: "غير مبدوء", 1: "خامل (محفوظ سابقًا)", 2: "فحص", 3: "تنزيل", 4: "تحديث جاهز", 5: "منتهي" };
+            if (data.type === 'CACHE_CHECKING') {
+                statusEl.textContent = 'Checking for updates...';
 
-  $("net").textContent = navigator.onLine ? "متصل" : "أوفلاين";
-  $("net").className = "pill " + (navigator.onLine ? "ok" : "dim");
+            } else if (data.type === 'CACHE_DOWNLOADING') {
+                statusEl.textContent = 'Caching new files...';
 
-  if (!ac) {
-    $("acSupport").textContent = "غير مدعوم";
-    $("acSupport").className = "pill bad";
-    $("acState").textContent = "—";
-    $("verdict").className = "status error";
-    $("verdict").textContent = "هذا المتصفح لا يدعم AppCache — استخدم متصفح PS4";
-  } else {
-    $("acSupport").textContent = "مدعوم";
-    $("acSupport").className = "pill ok";
+            } else if (data.type === 'CACHE_PROGRESS') {
+                if (data.percent >= 0) {
+                    fillEl.style.width = data.percent + '%';
+                    statusEl.textContent = 'Caching the update... ' + data.percent + '%';
+                } else if (data.loaded && data.total) {
+                    statusEl.textContent = 'Caching the update... (' + data.loaded + ' of ' + data.total + ')';
+                } else {
+                    statusEl.textContent = 'Caching the updates...';
+                }
 
-    function paint() {
-      var s = ac.status;
-      $("acState").textContent = (NAMES[s] || "?") + " (" + s + ")";
-      $("acState").className = "pill " + (s === 1 || s === 4 ? "ok" : "gold");
-      if (s === 4) {
-        $("verdict").className = "status success";
-        $("verdict").textContent = "جاهز ✓ — الموقع يعمل بدون إنترنت";
-      } else if (s === 1) {
-        $("verdict").className = "status success";
-        $("verdict").textContent = "جاهز ✓ — الموقع يعمل بدون إنترنت";
-      } else if (s === 3 || s === 2) {
-        $("verdict").className = "status loading";
-        $("verdict").innerHTML = '<span class="spin"></span>' + (NAMES[s] || "جارٍ") + "…";
-      } else {
-        $("verdict").className = "status error";
-        $("verdict").textContent = "الكاش غير مكتمل — أعد التحميل وأنت متصل";
-      }
-    }
+            } else if (data.type === 'CACHE_COMPLETE') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Cache complete! Redirecting...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 1000);
 
-    function on(n, f) { try { ac.addEventListener(n, f, false); } catch (e) {} }
-    on("checking", paint); on("downloading", paint); on("progress", paint);
-    on("cached", paint); on("updateready", paint); on("noupdate", paint);
-    on("error", paint); on("obsolete", paint);
+            } else if (data.type === 'CACHE_UPDATED') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Updated to latest version! Redirecting...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 1000);
 
-    paint();
-    try { ac.update(); } catch (e) {}
-    setInterval(paint, 1000);
-  }
+            } else if (data.type === 'CACHE_UP_TO_DATE') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Already up to date! Redirecting...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 800);
 
-  var FILES = [
-    ["index.html", "index.html"], ["jbw.html", "صفحة التنفيذ"], ["jb13.html", "Relapse احتياطي"],
-    ["help.html", "help.html"], ["payloads.html", "payloads.html"], ["goldhen.html", "شرح GoldHEN"], ["cache.html", "cache.html"],
-    ["css/ps4a.css", "التصميم"], ["img/logo.jpg", "الشعار"], ["img/logo-sm.jpg", "شعار صغير"],
-    ["js/shim.js", "shim"], ["js/quiet.js", "شاشة الحالة"],
-    ["src/wobkot/main.js", "Wobkot main"], ["src/wobkot/misc.js", "Wobkot misc"],
-    ["src/wobkot/userland.js", "Wobkot userland"], ["src/wobkot/kernel.js", "Wobkot kernel"],
-    ["src/wobkot/lapse.js", "ثغرة Lapse"], ["src/wobkot/ps4/impl.js", "إزاحات 9.00–14.02"],
-    ["src/wobkot/ps4/afterglow.js", "ثغرة Afterglow"],
-    ["src/kpatches/900.bin", "باتش 9.00"], ["src/kpatches/1100.bin", "باتش 11.00"],
-    ["src/kpatches/1200.bin", "باتش 12.00"], ["src/kpatches/1402.bin", "باتش 14.02"],
-    ["payloads/goldhen.bin", "حمولة GoldHEN"],
-    ["src/relapse/bundle.js", "Relapse (احتياطي)"], ["src/relapse/rpc_worker.js", "عامل Relapse"]
-  ];
-  var okCount = 0, list = $("list");
-  $("files").textContent = "0/" + FILES.length;
+            } else if (data.type === 'CACHE_ERROR') {
+                var reason = data.reason || 'Unknown error';
+                statusEl.textContent = 'Cache error: ' + reason;
+                setTimeout(function () {
+                    // window.location.replace(mainPage);
+                }, 3000);
+            }
+        }, false);
 
-  FILES.forEach(function (f) {
-    var row = document.createElement("div");
-    row.className = "item";
-    row.innerHTML = "<b>" + f[1] + "</b><small>" + f[0] + "</small>";
-    list.appendChild(row);
-    var x = new XMLHttpRequest();
-    x.open("GET", f[0], true);
-    x.onload = function () {
-      if (x.status === 200 || x.status === 0) {
-        okCount++;
-        row.innerHTML += '<span class="tag ld">محفوظ ✓</span>';
-      } else {
-        row.innerHTML += '<span class="tag">فشل</span>';
-      }
-      $("files").textContent = okCount + "/" + FILES.length;
-    };
-    x.onerror = function () { row.innerHTML += '<span class="tag">فشل</span>'; };
-    x.send();
-  });
-})();
-</script>
+        // Load the firmware-based cache page into the hidden iframe
+        statusEl.textContent = 'Starting cache for firmware ' + (fwVersion || 'unknown') + '...';
+        frame.src = targetPage;
+    </script>
 </body>
+
 </html>

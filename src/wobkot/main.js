@@ -1,35 +1,26 @@
 const logger = {
-  verbose: false,
-  lines: [],
-  max_lines: 3000,
+  verbose: true, // enable for debug logs
 
   init() {
     this.console = document.getElementById('console');
-    this.flush();
+    this.consoleElement = document.getElementById("DebugConsole") || this.console; 
   },
-  info(msg) { this.log('[+]', `${msg}`); },
-  error(msg) { this.log('[-]', `${msg}`); },
-  debug(msg) { if (this.verbose) this.log('[*]', `${msg}`); },
+  info(msg) {
+    this.log('[+]', `${msg}`);
+  },
+  error(msg) {
+    this.log('[-]', `${msg}`);
+  },
+  debug(msg) {
+    if (this.verbose) this.log('[*]', `${msg}`);
+  },
   log(prefix, msg) {
-    const text = `${prefix} ${String(msg).replace(/\n/g, `\n${prefix} `)}\n`;
-    this.lines.push(text);
-    if (this.lines.length > this.max_lines) this.lines.splice(0, this.lines.length - this.max_lines);
-    if (this.console && document.body && document.body.classList.contains('debug')) {
-      this.console.append(text);
-      this.console.scrollTop = this.console.scrollHeight;
-    }
-  },
-  text() { return this.lines.join(''); },
-  flush() {
-    if (this.console) {
-      this.console.textContent = this.text();
-      this.console.scrollTop = this.console.scrollHeight;
-    }
+    if (!this.console) return;
+
+    this.console.append(`${prefix} ${String(msg).replace(/\n/g, `\n${prefix} `)}\n`);
+    this.consoleElement.scrollTop = this.console.scrollHeight;
   },
 };
-
-window.__jbLog = () => logger.text();
-window.__jbFlush = () => logger.flush();
 
 window.onerror = function (message, source, line, column, error) {
   let msg = message;
@@ -97,10 +88,6 @@ async function main() {
 
   await load_script('src/wobkot/kernel.js');
   await kernel_main();
-
-  if (window.__jbDone) {
-    try { window.__jbDone(); } catch (e) {}
-  }
 }
 
 logger.init();
