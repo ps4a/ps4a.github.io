@@ -17,15 +17,15 @@
     <meta property="og:title" content="WebKitty">
     <meta property="og:description"
         content="WebKitty is a user-friendly, feature-rich PS4 exploit host for 4.50-5.07 & 6.70 - 14.02.">
-    <meta property="og:image" content="http://webkitty.arabpixel.net/includes/assets/icons/webkitty.svg">
-    <meta property="og:url" content="http://webkitty.arabpixel.net">
+    <meta property="og:image" content="https://ps4a.github.io/includes/assets/icons/webkitty.svg">
+    <meta property="og:url" content="https://ps4a.github.io">
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="WebKitty">
     <meta name="twitter:description"
         content="WebKitty is a user-friendly, feature-rich PS4 exploit host for 4.50-5.07 & 6.70 - 14.02.">
-    <meta name="twitter:image" content="http://webkitty.arabpixel.net/includes/assets/icons/webkitty.svg">
+    <meta name="twitter:image" content="https://ps4a.github.io/includes/assets/icons/webkitty.svg">
     <link rel="icon" href="./includes/assets/icons/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" id="main-stylesheet" href="">
     <link rel="stylesheet" id="color-stylesheet" href="">
@@ -45,19 +45,8 @@
         else
             document.dir = "ltr";
 
-        // redirect to http request
-        var goToHttps = localStorage.getItem("dontHTTPS") != "1";
-        var isThisPS4 = navigator.userAgent.indexOf("PlayStation 4") !== -1;
-        var isLocalServer = /^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(window.location.hostname);
-        var isCurrentHTTPS = window.location.protocol === 'https:';
-        if (isThisPS4 && goToHttps && !isLocalServer && isCurrentHTTPS) {
-            if (confirm("You are currently using HTTPS, which prevents loading payloads through a local bin/elf loader servers, switch to http instead? (recommended)")) {
-                window.abortLoading = true;
-                window.location.href = "http://webkitty.arabpixel.net";
-            } else {
-                localStorage.setItem("dontHTTPS", "1");
-            }
-        }
+        // Always stay on this host: HTTPS is fine and we never redirect to another site
+        localStorage.setItem("dontHTTPS", "1");
     </script>
 <script>try{if(!localStorage.getItem('language'))localStorage.setItem('language','ar');localStorage.setItem('dontHTTPS','1');if(localStorage.getItem('autoJb')===null)localStorage.setItem('autoJb','1');if(localStorage.getItem('autoJbRetry')===null)localStorage.setItem('autoJbRetry','1');if(localStorage.getItem('autoJbTimer')===null)localStorage.setItem('autoJbTimer','3');var m=(navigator.userAgent.match(/PlayStation 4 (\d+\.\d+)/)||[]);var f=m[1]?parseFloat(m[1]):0;localStorage.setItem('jailbreakFlavor','GoldHEN');}catch(e){}</script>
 <style>
@@ -185,7 +174,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
                 <p id="exploitChainLabel" class="text-white/70 text-lg mb-4">-</p>
             </div>
             <a class="hidden secondHostBtn bg-blue-600 hover:bg-blue-700 p-3 rounded font-semibold disabled:opacity-50 transition-colors text-white text-center"
-                href="http://webkitty.arabpixel.net/" style="text-decoration: none;">
+                href="https://ps4a.github.io/" style="text-decoration: none;">
                 <button
                     class="bg-blue-600 hover:bg-blue-700 p-3 rounded font-semibold disabled:opacity-50 transition-colors text-white text-center">Load
                     payloads using a PayLoader - External link</button>
@@ -472,7 +461,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
                     </div>
                     <a hidden
                         class="secondHostBtn w-full bg-blue-600 hover:bg-blue-700 p-3 rounded font-semibold disabled:opacity-50 transition-colors text-white text-center"
-                        href="http://webkitty.arabpixel.net/" style="text-decoration: none;">
+                        href="https://ps4a.github.io/" style="text-decoration: none;">
                         <button
                             class="w-full bg-blue-600 hover:bg-blue-700 p-3 rounded font-semibold disabled:opacity-50 transition-colors text-white text-center">Load
                             payloads using a payload loader - External link</button>
