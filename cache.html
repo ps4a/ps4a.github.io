@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-    <title>WebKitty - Caching</title>
+    <title>بلاي ستور المشتل - جاري تجهيز الكاش</title>
     <meta name="author" content="ArabPixel">
     <link rel="stylesheet" href="./includes/css/colors/default.css">
     <link rel="stylesheet" href="./includes/css/layouts/index.css">
@@ -14,13 +14,13 @@
 <body class="bg-gray-900 text-white">
     <main class="mainContainer">
         <section class="cache-screen">
-            <div class="cache-title">Caching WebKitty</div>
+            <div class="cache-title">جاري تجهيز كاش بلاي ستور المشتل</div>
             <div class="progress-bar-wrap">
                 <div class="progress-bar-fill" id="progressFill"></div>
             </div>
             <div class="cache-subtitle" id="cacheStatus">Preparing...</div>
         </section>
-        <div class="absolute bottom-10 text-center w-full">Firmware-Based Caching System</div>
+        <div class="absolute bottom-10 text-center w-full">نظام الكاش حسب إصدار النظام</div>
         <div id="fwElement" style="bottom: 1rem;" class="absolute text-center w-full"></div>
     </main>
 
@@ -48,16 +48,16 @@
                 statusEl.textContent = 'Checking for updates...';
 
             } else if (data.type === 'CACHE_DOWNLOADING') {
-                statusEl.textContent = 'Caching new files...';
+                statusEl.textContent = 'جاري حفظ الملفات...';
 
             } else if (data.type === 'CACHE_PROGRESS') {
                 if (data.percent >= 0) {
                     fillEl.style.width = data.percent + '%';
-                    statusEl.textContent = 'Caching the update... ' + data.percent + '%';
+                    statusEl.textContent = 'جاري تحديث الكاش... ' + data.percent + '%';
                 } else if (data.loaded && data.total) {
-                    statusEl.textContent = 'Caching the update... (' + data.loaded + ' of ' + data.total + ')';
+                    statusEl.textContent = 'جاري تحديث الكاش... (' + data.loaded + ' of ' + data.total + ')';
                 } else {
-                    statusEl.textContent = 'Caching the updates...';
+                    statusEl.textContent = 'جاري تحديث الكاش...';
                 }
 
             } else if (data.type === 'CACHE_COMPLETE') {
