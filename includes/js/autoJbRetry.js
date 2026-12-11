@@ -18,7 +18,8 @@ function autoJailbreak() {
     // used for 6.7x jailbreak when userland is loaded
     var jbNow = storage.session.getBoolean('jailbreakNow', false);
     if (jbNow) {
-        storage.session.remove('jailbreakNow');
+        // keep jailbreakNow so badHoistJailbreak() proceeds to the entrypoint
+        // instead of setting it again and reloading (endless reload loop)
         jailbreak();
         return;
     }
