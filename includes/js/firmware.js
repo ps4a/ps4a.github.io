@@ -55,7 +55,7 @@ var FIRMWARE_RANGES = [
         max:         9.60,
         isDefault:   true,
         prefMin:     8.00,
-        prefMax:     9.60
+        prefMax:     8.52
     },
     {
         id:          EXPLOIT_CHAINS.CSSFONTFACE_NETCTRL,
@@ -69,7 +69,9 @@ var FIRMWARE_RANGES = [
         label:       'CSSFontFace Lapse',
         min:         7.00,
         max:         11.02,
-        isDefault:   false,
+        isDefault:   true,
+        prefMin:     9.00,
+        prefMax:     9.60,
     },
     {
         id:          EXPLOIT_CHAINS.SLOPKIT_LAPSE,
@@ -163,6 +165,32 @@ function isFirmwareSupported(fw) {
     if (isNaN(fwNum)) return false;
     if (getAvailableChains(fw).length > 0) return true;
     return false;
+}
+
+/**
+ * Optional manual override: ?chain=<name> selects a specific exploit chain.
+ * Names: psfree, psfree-modular, css, css-netctrl, slopkit, slopkit-netctrl,
+ *        relapse, afterglow, wobkot, wobkot-lapse
+ */
+function getChainOverride(fw) {
+    if (typeof location === 'undefined') return null;
+    var m = /[?&]chain=([A-Za-z-]+)/.exec(location.search);
+    if (!m) return null;
+    var map = {
+        'psfree': EXPLOIT_CHAINS.PSFREE_BUNDLE,
+        'psfree-modular': EXPLOIT_CHAINS.PSFREE_MODULAR,
+        'css': EXPLOIT_CHAINS.CSSFONTFACE_LAPSE,
+        'css-netctrl': EXPLOIT_CHAINS.CSSFONTFACE_NETCTRL,
+        'slopkit': EXPLOIT_CHAINS.SLOPKIT_LAPSE,
+        'slopkit-netctrl': EXPLOIT_CHAINS.SLOPKIT_NETCTRL,
+        'relapse': EXPLOIT_CHAINS.RELAPSE,
+        'afterglow': EXPLOIT_CHAINS.SLOPKIT_AFTERGLOW,
+        'wobkot': EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,
+        'wobkot-lapse': EXPLOIT_CHAINS.WOBKOT_LAPSE
+    };
+    var id = map[m[1].toLowerCase()];
+    if (id === undefined) return null;
+    return isChainSupported(id, fw) ? id : null;
 }
 
 /**

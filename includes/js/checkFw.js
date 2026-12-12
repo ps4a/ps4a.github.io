@@ -171,8 +171,12 @@ function updateExploitChainVisibility(fwVersion) {
     var fwNum = parseFloat(fwVersion);
     if (isNaN(fwNum)) return;
 
-    // Check if selected exploit chain is supported
-    if (!isChainSupported(user.exploitChain, fwNum)) {
+    // Manual override from ?chain=<name>
+    var overrideChain = (typeof getChainOverride === 'function') ? getChainOverride(fwNum) : null;
+    if (overrideChain !== null) {
+        user.exploitChain = overrideChain;
+        if (typeof exploitChain === 'function') exploitChain(overrideChain);
+    } else if (!isChainSupported(user.exploitChain, fwNum)) {
         user.exploitChain = getDefaultChain(fwNum);
         if (typeof exploitChain === 'function') exploitChain(user.exploitChain);
         if (typeof loadExploitChain === 'function') loadExploitChain();
