@@ -61,6 +61,7 @@
                 }
 
             } else if (data.type === 'CACHE_COMPLETE') {
+                try { localStorage.removeItem('skipCache'); } catch (e) {}
                 fillEl.style.width = '100%';
                 statusEl.textContent = 'Cache complete! Redirecting...';
                 setTimeout(function () {
@@ -68,6 +69,7 @@
                 }, 1000);
 
             } else if (data.type === 'CACHE_UPDATED') {
+                try { localStorage.removeItem('skipCache'); } catch (e) {}
                 fillEl.style.width = '100%';
                 statusEl.textContent = 'Updated to latest version! Redirecting...';
                 setTimeout(function () {
@@ -75,6 +77,7 @@
                 }, 1000);
 
             } else if (data.type === 'CACHE_UP_TO_DATE') {
+                try { localStorage.removeItem('skipCache'); } catch (e) {}
                 fillEl.style.width = '100%';
                 statusEl.textContent = 'Already up to date! Redirecting...';
                 setTimeout(function () {
@@ -83,10 +86,11 @@
 
             } else if (data.type === 'CACHE_ERROR') {
                 var reason = data.reason || 'Unknown error';
-                statusEl.textContent = 'Cache error: ' + reason;
+                statusEl.textContent = 'تعذّر تجهيز الكاش (' + reason + ') — سيفتح الموقع ويعمل مع الإنترنت';
+                try { localStorage.setItem('skipCache', '1'); } catch (e) {}
                 setTimeout(function () {
-                    // window.location.replace(mainPage);
-                }, 3000);
+                    window.location.replace(mainPage);
+                }, 2500);
             }
         }, false);
 

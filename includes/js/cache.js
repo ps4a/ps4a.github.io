@@ -6,7 +6,7 @@ window.addEventListener('load', function () {
     var isPS4User = isPS4Console();
 
     // check for applicationCache only on PS4
-    if (isPS4User && (!window.applicationCache || window.applicationCache.status === window.applicationCache.UNCACHED) && !devMode) {
+    if (isPS4User && (!window.applicationCache || window.applicationCache.status === window.applicationCache.UNCACHED) && !devMode && localStorage.getItem('skipCache') !== '1') {
         // Not cached! Redirecting...
         window.location.href = testModeUrl('./cache.html');
     }

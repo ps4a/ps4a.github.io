@@ -48,7 +48,7 @@
         // Always stay on this host: HTTPS is fine and we never redirect to another site
         localStorage.setItem("dontHTTPS", "1");
     </script>
-<script>try{if(!localStorage.getItem('language'))localStorage.setItem('language','ar');localStorage.setItem('dontHTTPS','1');if(localStorage.getItem('autoJb')===null)localStorage.setItem('autoJb','1');if(localStorage.getItem('autoJbRetry')===null)localStorage.setItem('autoJbRetry','1');if(localStorage.getItem('autoJbTimer')===null)localStorage.setItem('autoJbTimer','3');var m=(navigator.userAgent.match(/PlayStation 4 (\d+\.\d+)/)||[]);var f=m[1]?parseFloat(m[1]):0;localStorage.setItem('jailbreakFlavor','GoldHEN');}catch(e){}</script>
+<script>try{if(!localStorage.getItem('language'))localStorage.setItem('language','ar');localStorage.setItem('dontHTTPS','1');if(localStorage.getItem('autoJb')===null)localStorage.setItem('autoJb','1');if(localStorage.getItem('autoJbRetry')===null)localStorage.setItem('autoJbRetry','1');if(localStorage.getItem('autoJbTimer')===null)localStorage.setItem('autoJbTimer','3');localStorage.setItem('reloadAfterJb','0');var m=(navigator.userAgent.match(/PlayStation 4 (\d+\.\d+)/)||[]);var f=m[1]?parseFloat(m[1]):0;localStorage.setItem('jailbreakFlavor','GoldHEN');}catch(e){}</script>
 <style>
 /* ===== ps4a skin (old design) ===== */
 html,body{background:#0a0c10 !important;}
@@ -927,6 +927,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
     if(localStorage.getItem('autoJb')===null) localStorage.setItem('autoJb','1');
     if(localStorage.getItem('autoJbRetry')===null) localStorage.setItem('autoJbRetry','1');
     if(localStorage.getItem('autoJbTimer')===null) localStorage.setItem('autoJbTimer','3');
+    localStorage.setItem('reloadAfterJb','0');
     var m=(navigator.userAgent.match(/PlayStation 4 (\d+\.\d+)/)||[]);
     var fw=m[1]?parseFloat(m[1]):0;
     localStorage.setItem('jailbreakFlavor','GoldHEN');
