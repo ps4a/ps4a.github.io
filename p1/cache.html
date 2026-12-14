@@ -19,7 +19,7 @@ body{overflow:hidden!important;}
   background:radial-gradient(900px 520px at 50% 0%,rgba(245,183,10,.13),transparent 62%),
              radial-gradient(700px 460px at 50% 115%,rgba(245,183,10,.08),transparent 62%),#0a0c10;
   padding:18px 18px 118px;text-align:center;}
-#ps4a-logo{width:min(40vh,52vw,340px);height:min(40vh,52vw,340px);border-radius:50%;display:block;
+#ps4a-logo{width:min(24vh,40vw,210px);height:min(24vh,40vw,210px);border-radius:50%;display:block;
   box-shadow:0 0 70px rgba(245,183,10,.35),0 0 0 3px rgba(245,183,10,.55);}
 #ps4a-title{margin-top:20px;font-size:clamp(22px,3.2vh,34px);font-weight:900;letter-spacing:.5px;
   background:linear-gradient(90deg,#ffd86b,#f5b70a 50%,#fff3c4);-webkit-background-clip:text;
@@ -34,6 +34,11 @@ body{overflow:hidden!important;}
 #ps4a-note{margin-top:6px;font-size:clamp(11px,1.5vh,13px);color:#9aa1ad;min-height:18px;}
 #ps4a-bar{width:min(420px,80vw);height:4px;border-radius:4px;overflow:hidden;
   background:rgba(255,255,255,.08);margin-top:18px;}
+#ps4a-log{width:min(760px,92vw);height:min(30vh,260px);overflow:auto;margin-top:14px;text-align:right;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;
+  padding:10px 12px;font:12px/1.55 "Liberation Mono",Consolas,monospace;color:#c9d1d9;white-space:pre-wrap;
+  direction:ltr;-webkit-overflow-scrolling:touch;}
+#ps4a-log:empty{display:none;}
 #ps4a-bar i{display:block;height:100%;width:36%;border-radius:4px;
   background:linear-gradient(90deg,#f5b70a,#ffd86b,#f5b70a);animation:ps4aSlide 1.4s ease-in-out infinite;}
 @keyframes ps4aSlide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
@@ -147,6 +152,7 @@ body{overflow:hidden!important;}
   <div id="ps4a-status">جارٍ التحضير…</div>
   <div id="ps4a-note"></div>
   <div id="ps4a-bar"><i></i></div>
+  <pre id="ps4a-log"></pre>
 </div>
 <div id="ps4a-rights">
   <b>بلاي ستور المشتل</b><br>
