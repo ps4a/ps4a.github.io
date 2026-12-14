@@ -13,6 +13,27 @@ function setAutoJb(checked) {
     storage.session.set('autoJb', checked);
 }
 
+
+// ---- Memory-safe retry: a failed attempt leaves WebKit heap filled with spray
+// objects, so retrying in the same document ends with "not enough memory".
+// Reloading gives the next attempt a fresh heap. Limited to a few reloads.
+function startJailbreakAttempt() {
+    var n = 0;
+    try { n = parseInt(sessionStorage.getItem('jbAttempts') || '0', 10) || 0; } catch (e) {}
+    if (n > 0 && n < 4) {
+        try { sessionStorage.setItem('jbAttempts', String(n + 1)); } catch (e) {}
+        location.reload();
+        return;
+    }
+    try { sessionStorage.setItem('jbAttempts', '1'); } catch (e) {}
+    try { if (typeof terminateCache === 'function') terminateCache(); } catch (e) {}
+    jailbreak();
+}
+
+function resetJbAttempts() {
+    try { sessionStorage.setItem('jbAttempts', '0'); } catch (e) {}
+}
+
 // When jailbreak succeeds, this will be stopped
 function autoJailbreak() {
     // used for 6.7x jailbreak when userland is loaded
@@ -59,7 +80,7 @@ function autoJailbreakTimer(permanentJb) {
     // skip timer if timer is set to 0
     if (timer <= 0 && storage.session.getBoolean('autoJbRetry', true)){
         toggleVisibility('autoJbTempStop');
-        jailbreak();
+        startJailbreakAttempt();
         return;
     }
 
@@ -82,7 +103,7 @@ function autoJailbreakTimer(permanentJb) {
         }
         if (timer <= 0) {
             clearInterval(autoJbInterval);
-            jailbreak();
+            startJailbreakAttempt();
         }
     }, 1000);
 }

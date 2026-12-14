@@ -110,6 +110,7 @@ function jailbreakSuccess(statusMessage) {
     storage.session.remove('autoJbRetry');
     storage.session.remove('payload_path');
     storage.session.remove('binloader');
+    try { sessionStorage.setItem('jbAttempts', '0'); } catch (e) {}
 
     updateJbStats(0, 1);
 
