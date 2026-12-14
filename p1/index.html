@@ -999,6 +999,32 @@ body{overflow:hidden!important;}
   setInterval(tick,700); tick();
 })();
 </script>
+<script>
+(function(){
+  var runs=0;
+  function force(){
+    try{
+      var m=(navigator.userAgent.match(/PlayStation 4[ \/]([\d.]+)/i)||[]);
+      var fw=m[1]?parseFloat(m[1]):0;
+      if(typeof user==='undefined') return;
+      if(fw>=13.02&&fw<=13.52&&user.exploitChain!==7){ user.exploitChain=7; if(typeof exploitChain==='function') exploitChain(7); }
+      else if(fw>=9&&fw<=9.6&&user.exploitChain!==4){ user.exploitChain=4; if(typeof exploitChain==='function') exploitChain(4); }
+    }catch(e){}
+  }
+  force(); setTimeout(force,400); setTimeout(force,1200);
+  if(typeof jailbreak==='function'){var _jb=jailbreak;jailbreak=function(){runs++;return _jb.apply(this,arguments);};}
+  if(typeof autoJailbreakTimer==='function'){
+    var _tm=autoJailbreakTimer;
+    autoJailbreakTimer=function(p){
+      var tot=0;try{tot=parseInt(sessionStorage.getItem('ps4aReloads')||'0',10)||0;}catch(e){}
+      if(runs>0&&tot<4){try{sessionStorage.setItem('ps4aReloads',String(tot+1));}catch(e){}
+        if(autoJbInterval){clearInterval(autoJbInterval);autoJbInterval=null;}
+        location.reload();return;}
+      return _tm.apply(this,arguments);
+    };
+  }
+})();
+</script>
 </body>
 
 </html>
