@@ -60,7 +60,7 @@ function load_script(src) {
 }
 
 async function load_file(src) {
-  const res = await fetch(src);
+  const res = await fetch(src, { cache: "no-store" });
 
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}: ${src}`);

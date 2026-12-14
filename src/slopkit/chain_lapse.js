@@ -220,7 +220,7 @@ function makeRpc(worker) {
             : fwKey ? "./src/kpatches/" + fwKey.replace(".", "") + ".bin" : null; let kpatch = null;
         try {
             if (kpatchName) {
-                const rsp = await fetch(kpatchName);
+                const rsp = await fetch(kpatchName, { cache: "no-store" });
                 if (rsp.ok) kpatch = new Uint8Array(await rsp.arrayBuffer());
             }
         } catch (e) {
@@ -248,7 +248,7 @@ function makeRpc(worker) {
         let payload = null;
         let payloadSource = isElfPayload ? './includes/payloads/Bins/elfldr.bin' : payload_path;
         try {
-            const prsp = await fetch(payloadSource);
+            const prsp = await fetch(payloadSource, { cache: "no-store" });
             if (prsp.ok) payload = new Uint8Array(await prsp.arrayBuffer());
         } catch (e) {
             mark("PAYLOAD-FETCH-FAILED", (e && e.message) ? e.message : String(e));

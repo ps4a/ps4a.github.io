@@ -109,7 +109,7 @@ async function doCssFontFaceJailbreak() {
     if (fn.setuid.invoke(0) === -1) {
       jailbreak();
 
-      const kpatches_rsp = await fetch(`./src/kpatches/${constants.KPATCH}`);
+      const kpatches_rsp = await fetch(`./src/kpatches/${constants.KPATCH}`, { cache: "no-store" });
       const kpatches_buf = await kpatches_rsp.arrayBuffer();
       const kpatches_u8 = new Uint8Array(kpatches_buf);
 
@@ -120,7 +120,7 @@ async function doCssFontFaceJailbreak() {
         const elfLoaderAvailable = await probeElfLoader();
 
         if (!elfLoaderAvailable) {
-          const bin_rsp = await fetch("./includes/payloads/Bins/elfldr.bin");
+          const bin_rsp = await fetch("./includes/payloads/Bins/elfldr.bin", { cache: "no-store" });
           const bin_buf = await bin_rsp.arrayBuffer();
           const bin_u8 = new Uint8Array(bin_buf);
     
@@ -130,7 +130,7 @@ async function doCssFontFaceJailbreak() {
         await new Promise(function(resolve) { setTimeout(resolve, 2000); });
         Loadpayloadlocal(payload_path, getPayloadName(payload_path), "jailbreak");
       }else {
-        const bin_rsp = await fetch(sessionStorage.getItem("payload_path"));
+        const bin_rsp = await fetch(sessionStorage.getItem("payload_path"), { cache: "no-store" });
         const bin_buf = await bin_rsp.arrayBuffer();
         const bin_u8 = new Uint8Array(bin_buf);
   

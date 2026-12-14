@@ -154,7 +154,7 @@ let allDone = false;
         const KPATCH_JMP_SITES = [];
         try {
             if (kpatchName) {
-                const r = await fetch(kpatchName);
+                const r = await fetch(kpatchName, { cache: "no-store" });
                 if (r.ok) kpatch = new Uint8Array(await r.arrayBuffer());
             }
         } catch (e) { mark("KPATCH-FETCH-THREW", e.message); }
@@ -173,7 +173,7 @@ let allDone = false;
             : "blob=" + kpatchName + " MISSING");
             var payloadSrc = isElfPayload ? './includes/payloads/Bins/elfldr.bin' : payload_path;
         try {
-            const r = await fetch(payloadSrc);
+            const r = await fetch(payloadSrc, { cache: "no-store" });
             if (r.ok) payload = new Uint8Array(await r.arrayBuffer());
         } catch (e) { mark("PAYLOAD-FETCH-THREW", e.message); }
         mark("PAYLOAD-BLOB", payload
