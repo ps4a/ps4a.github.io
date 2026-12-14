@@ -2,7 +2,6 @@
 // Jailbreak-related functions
 async function jailbreak() {
   if (!isPS4Console() && !devMode) return;
-  try { sessionStorage.setItem('ps4aTries', String((parseInt(sessionStorage.getItem('ps4aTries')||'0',10)||0) + 1)); } catch(e) {}
 
   // clear terminal
   ui.consoleElement.textContent = '';
