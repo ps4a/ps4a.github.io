@@ -3,9 +3,9 @@
   "use strict";
   var PAGE = 25;
   var TABS = {
-    ps5ar: { file: "data_ps5ar.js?v=4", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
-    ps5:   { file: "data_ps5.js?v=4",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
-    ps4:   { file: "data_ps4.js?v=4",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
+    ps5ar: { file: "data_ps5ar.js?v=5", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
+    ps5:   { file: "data_ps5.js?v=5",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
+    ps4:   { file: "data_ps4.js?v=5",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
   };
   var cur = "", DATA = [], loaded = {};
   var state = { q: "", genre: "", sort: "dl", shown: PAGE, list: [] };
@@ -40,9 +40,68 @@
     else badge = '<span class="plat">PS5</span>';
     return '<a class="gc" href="#" data-id="' + g.id + '">' +
       '<div class="bar">' + logo + "</div>" +
-      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' + badge + "</div>" +
+      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' + badge + '<span class="add" data-add="' + g.id + '" role="button" aria-label="إضافة إلى السلة">+</span></div>' +
       '<div class="bd"><div class="tt">' + esc(g.title) + '</div><div class="mt">' + meta.join("") + "</div></div></a>";
   }
+
+  /* ===== cart ===== */
+  var KEY = "bsm_cart_v1", cart = [];
+  function loadCart() { try { cart = JSON.parse(window.localStorage.getItem(KEY) || "[]") || []; } catch (e) { cart = []; } }
+  function saveCart() { try { window.localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+  function inCart(id) { for (var j = 0; j < cart.length; j++) if (String(cart[j].id) === String(id)) return 1; return 0; }
+  function cartCount() { return cart.length; }
+  function syncAdds() {
+    var els = document.getElementsByClassName("add");
+    for (var j = 0; j < els.length; j++) els[j].className = inCart(els[j].getAttribute("data-add")) ? "add on" : "add";
+  }
+  function itemText(it) { return it.title + (it.titleEn && it.titleEn !== it.title ? " (" + it.titleEn + ")" : "") + " - " + it.plat; }
+  function cartMsg() {
+    var s = "مرحباً، أريد طلب هذه الألعاب من بلاي ستور المشتل:\n";
+    for (var j = 0; j < cart.length; j++) s += (j + 1) + ". " + itemText(cart[j]) + "\n";
+    return s + "العدد: " + cart.length;
+  }
+  function openCart() { $("cdrawer").className = "cdrawer open"; $("cdrawer").setAttribute("aria-hidden", "false"); document.body.className = "locked"; }
+  function closeCart() { $("cdrawer").className = "cdrawer"; $("cdrawer").setAttribute("aria-hidden", "true"); document.body.className = ""; }
+  function renderCart() {
+    var out = [], j;
+    for (j = 0; j < cart.length; j++) {
+      var it = cart[j];
+      out.push('<div class="ci"><img src="' + esc(it.img || "") + '" alt="" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' +
+        '<div class="ct"><div dir="auto">' + esc(it.title) + '</div><small>' + esc(it.plat) + (it.size ? " · " + esc(it.size) : "") + '</small></div>' +
+        '<button type="button" class="rm" data-rm="' + esc(it.id) + '" aria-label="إزالة">×</button></div>');
+    }
+    $("clist").innerHTML = out.join("");
+    $("cempty").style.display = cart.length ? "none" : "block";
+    $("cfoot").style.display = cart.length ? "block" : "none";
+    $("cn2").innerHTML = cart.length; $("cn3").innerHTML = cart.length;
+    var b = $("cbadge"); b.innerHTML = cart.length; b.style.display = cart.length ? "block" : "none";
+    if (cart.length) $("csend").href = "https://wa.me/9647749932347?text=" + encodeURIComponent(cartMsg());
+    syncAdds();
+  }
+  function addToCart(id) {
+    if (inCart(id)) return 0;
+    var g = byId(id); if (!g) return 0;
+    cart.push({ id: g.id, title: g.title, titleEn: g.titleEn || "", plat: g.plat === "PS4" ? "PS4" : "PS5", size: g.size || "", img: /^https?:/.test(String(g.img)) ? g.img : "" });
+    saveCart(); renderCart(); return 1;
+  }
+  function removeCart(id) {
+    for (var j = 0; j < cart.length; j++) if (String(cart[j].id) === String(id)) { cart.splice(j, 1); break; }
+    saveCart(); renderCart();
+  }
+  function toast(t) {
+    var el = $("ctoast");
+    if (!el) { el = document.createElement("div"); el.id = "ctoast"; el.className = "ctoast"; document.body.appendChild(el); }
+    el.innerHTML = t; el.className = "ctoast show";
+    if (window.__ct) clearTimeout(window.__ct);
+    window.__ct = setTimeout(function () { el.className = "ctoast"; }, 2200);
+  }
+  function copyText(txt, btn) {
+    var old = btn.innerHTML, done = function () { btn.innerHTML = "تم النسخ ✓"; setTimeout(function () { btn.innerHTML = old; }, 2000); };
+    var fb = function () { var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(t); done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb();
+  }
+  loadCart();
+  window.syncAdds = syncAdds;
 
   /* chips */
   function buildChips() {
@@ -86,6 +145,7 @@
     $("empty").hidden = list.length !== 0;
     $("moreBox").style.display = end < list.length ? "block" : "none";
     $("viewed").innerHTML = list.length ? "معروض: " + end + " من " + list.length : "";
+    if (window.syncAdds) syncAdds();
   }
 
   /* modal */
@@ -113,11 +173,19 @@
       row("الحجم", g.size) + row("النوع", g.genre, 1) + row("لغة الشاشة", g.lang, 1) + row("نوع الترجمة", g.tr, 1) +
       row("المطور", g.dev) + row("الناشر", g.pub) + row("سنة الإصدار", g.rel || g.year, 1) + row("اللاعبون", g.players, 1) +
       row("التحميلات", g.dl ? fmt(g.dl) : "") + row("التقييم", g.st && parseFloat(g.st) > 0 ? g.st : "") +
-      '<div class="acts"><a class="abtn" id="wo" href="https://wa.me/9647749932347?text=" target="_blank" rel="noopener">اطلب هذه اللعبة (واتساب)</a><button class="abtn sec" type="button" id="cp">نسخ الاسم</button></div></div>';
+      '<div class="acts"><button class="abtn addB" type="button" id="cab">أضف إلى السلة</button><a class="abtn" id="wo" href="https://wa.me/9647749932347?text=" target="_blank" rel="noopener">اطلب هذه اللعبة (واتساب)</a><button class="abtn sec" type="button" id="cp">نسخ الاسم</button></div></div>';
     modal.className = "modal open";
     modal.setAttribute("aria-hidden", "false");
     document.body.className = "locked";
     $("wo").href = "https://wa.me/9647749932347?text=" + encodeURIComponent("مرحباً، أريد لعبة: " + g.title + (g.titleEn && g.titleEn !== g.title ? " (" + g.titleEn + ")" : ""));
+    var cab = $("cab");
+    var setCab = function () { cab.innerHTML = inCart(g.id) ? "في السلة ✓ (اضغط للإزالة)" : "أضف إلى السلة"; cab.className = inCart(g.id) ? "abtn addB on" : "abtn addB"; };
+    setCab();
+    cab.onclick = function () {
+      if (inCart(g.id)) { removeCart(g.id); toast("تمت الإزالة من السلة"); }
+      else { addToCart(g.id); toast("تمت إضافة اللعبة إلى السلة"); }
+      setCab();
+    };
     var cp = $("cp");
     if (cp) cp.onclick = function () {
       var txt = g.title + (g.titleEn && g.titleEn !== g.title ? " (" + g.titleEn + ")" : "");
@@ -133,9 +201,17 @@
 
   /* events */
   $("grid").onclick = function (e) {
-    var t = e.target; while (t && t !== this && !t.getAttribute("data-id")) t = t.parentNode;
+    var t = e.target;
+    while (t && t !== this && !t.getAttribute("data-id") && !t.getAttribute("data-add")) t = t.parentNode;
     if (!t || t === this) return;
     if (e.preventDefault) e.preventDefault(); else e.returnValue = false;
+    if (t.getAttribute("data-add") !== null) {
+      var aid = t.getAttribute("data-add");
+      if (inCart(aid)) { removeCart(aid); toast("تمت الإزالة من السلة"); }
+      else { addToCart(aid); toast("أُضيفت إلى السلة"); }
+      syncAdds();
+      return;
+    }
     openModal(t.getAttribute("data-id"));
   };
   $("chips").onclick = function (e) {
@@ -156,6 +232,20 @@
   $("qclr").onclick = function () { qEl.value = ""; qEl.parentNode.className = "srch"; state.q = ""; state.shown = PAGE; render(); qEl.focus(); };
   $("sort").onchange = function () { state.sort = this.value; state.shown = PAGE; render(); };
   $("more").onclick = function () { state.shown += PAGE * 2; render(); };
+
+  /* cart events */
+  $("cfab").onclick = function (e) { if (e.preventDefault) e.preventDefault(); openCart(); };
+  $("cclose").onclick = closeCart;
+  $("cback").onclick = closeCart;
+  $("clist").onclick = function (e) {
+    var t = e.target; while (t && t !== this && t.getAttribute("data-rm") === null) t = t.parentNode;
+    if (t && t !== this) { removeCart(t.getAttribute("data-rm")); toast("تمت الإزالة من السلة"); }
+  };
+  $("cclr").onclick = function () { cart = []; saveCart(); renderCart(); toast("تم تفريغ السلة"); };
+  $("ccopy").onclick = function () { if (cart.length) copyText(cartMsg(), this); };
+  $("csend").onclick = function () { if (!cart.length) { if (e && e.preventDefault) e.preventDefault(); return; } };
+  document.addEventListener("keydown", function (e) { if (e.keyCode === 27) closeCart(); });
+  renderCart();
 
   /* tabs */
   function selectTab(t) {
