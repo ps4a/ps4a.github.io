@@ -3,9 +3,9 @@
   "use strict";
   var PAGE = 25;
   var TABS = {
-    ps5ar: { file: "data_ps5ar.js?v=7", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
-    ps5:   { file: "data_ps5.js?v=7",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
-    ps4:   { file: "data_ps4.js?v=7",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
+    ps5ar: { file: "data_ps5ar.js?v=8", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
+    ps5:   { file: "data_ps5.js?v=8",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
+    ps4:   { file: "data_ps4.js?v=8",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
   };
   var cur = "", DATA = [], loaded = {};
   var state = { q: "", genre: "", sort: "dl", shown: PAGE, list: [] };
@@ -20,6 +20,10 @@
   function lower(s) { return String(s || "").toLowerCase(); }
   function firstGenre(g) { var s = String(g.genre || "").split(/[،,]/)[0]; return s ? s.trim() : ""; }
   window.FALLBACK_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#101a3a"/><text x="150" y="205" fill="#8fa0b5" font-family="Arial" font-size="22" text-anchor="middle">PS</text></svg>');
+  window.fallbackFor = function (t) {
+    t = String(t || "PS"); if (t.length > 22) t = t.substr(0, 21) + "...";
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#101a3a"/><rect x="10" y="10" width="280" height="380" fill="none" stroke="#ffcc00" stroke-width="2"/><text x="150" y="190" fill="#ffcc00" font-family="Arial,Tahoma" font-size="20" text-anchor="middle">بلاي ستور المشتل</text><text x="150" y="225" fill="#c3cfdf" font-family="Arial,Tahoma" font-size="18" text-anchor="middle" direction="rtl">' + t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;") + '</text></svg>');
+  };
 
   var SVG_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>';
   var SVG_ST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>';
@@ -40,7 +44,7 @@
     else badge = '<span class="plat">PS5</span>';
     return '<a class="gc" href="#" data-id="' + g.id + '">' +
       '<div class="bar">' + logo + "</div>" +
-      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' + badge + '<span class="add" data-add="' + g.id + '" role="button" aria-label="إضافة إلى السلة">+</span></div>' +
+      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' + badge + '<span class="add" data-add="' + g.id + '" role="button" aria-label="إضافة إلى السلة">+</span></div>' +
       '<div class="bd"><div class="tt">' + esc(g.title) + '</div><div class="mt">' + meta.join("") + "</div></div></a>";
   }
 
@@ -66,7 +70,7 @@
     var out = [], j;
     for (j = 0; j < cart.length; j++) {
       var it = cart[j];
-      out.push('<div class="ci"><img src="' + esc(it.img || "") + '" alt="" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' +
+      out.push('<div class="ci"><img src="' + esc(it.img || "") + '" alt="" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' +
         '<div class="ct"><div dir="auto">' + esc(it.title) + '</div><small>' + esc(it.plat) + (it.size ? " · " + esc(it.size) : "") + '</small></div>' +
         '<button type="button" class="rm" data-rm="' + esc(it.id) + '" aria-label="إزالة">×</button></div>');
     }
@@ -167,7 +171,7 @@
     var badge = g.plat === "PS4" ? '<span class="plat">PS4</span>' : (g.legacy ? '<span class="lg">PS4 تعمل على PS5</span>' : '<span class="plat">PS5</span>');
     if (g.ar && g.plat !== "PS4") badge = '<span class="ar">معربة</span>' + badge;
     $("mbody").innerHTML =
-      '<div class="mcover"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' + badge + "</div>" +
+      '<div class="mcover"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' + badge + "</div>" +
       '<div class="minfo"><h3 dir="auto">' + esc(g.title) + "</h3>" +
       (g.titleEn ? '<p class="ten" dir="ltr">' + esc(g.titleEn) + "</p>" : "") +
       row("الحجم", g.size) + row("النوع", g.genre, 1) + row("لغة الشاشة", g.lang, 1) + row("نوع الترجمة", g.tr, 1) +
