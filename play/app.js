@@ -3,9 +3,9 @@
   "use strict";
   var PAGE = 25;
   var TABS = {
-    ps5ar: { file: "data_ps5ar.js?v=5", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
-    ps5:   { file: "data_ps5.js?v=5",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
-    ps4:   { file: "data_ps4.js?v=5",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
+    ps5ar: { file: "data_ps5ar.js?v=6", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
+    ps5:   { file: "data_ps5.js?v=6",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
+    ps4:   { file: "data_ps4.js?v=6",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
   };
   var cur = "", DATA = [], loaded = {};
   var state = { q: "", genre: "", sort: "dl", shown: PAGE, list: [] };
