@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1440">
+<title>بلاي ستور المشتل · ألعاب PS5 المعربة</title>
+<meta name="description" content="قائمة جميع الألعاب المعربة لمنصة PS5 من موقع pspkg · بلاي ستور المشتل · بغداد">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ألعاب PS5 المعربة · بلاي ستور المشتل">
+<meta property="og:description" content="قائمة جميع الألعاب المعربة لمنصة PS5 من موقع pspkg">
+<meta property="og:image" content="https://img.pspkg.com/arabic-games/image/indika.webp">
+<meta property="og:url" content="https://ps4a.github.io/play/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hdr">
+  <div class="logo-container">
+    <div class="neon-ring">
+      <svg class="controller-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h4M8 8v4M15 9h.01M18 11h.01M17.32 5H6.68a4 4 0 0 0-3.97 3.53l-1 8.47A3 3 0 0 0 4.66 20a3 3 0 0 0 2.83-2l.53-1.6a2 2 0 0 1 1.9-1.4h4.16a2 2 0 0 1 1.9 1.4l.53 1.6a3 3 0 0 0 2.83 2 3 3 0 0 0 2.95-3l-1-8.47A4 4 0 0 0 17.32 5z"/></svg>
+    </div>
+    <div class="logo-text"><div class="line1">بلاي ستور</div><div class="line2">المشتل</div></div>
+  </div>
+  <nav class="nav">
+    <a class="on" href="./">ألعاب PS5</a>
+    <a href="#about">عن الموقع</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>ألعاب PS5 المعربة</h1>
+    <p>جميع الألعاب المعربة لمنصة PlayStation 5 المنشورة على موقع pspkg</p>
+  </section>
+
+  <div class="toolbar">
+    <div class="srch">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="ابحث باسم اللعبة..." autocomplete="off">
+      <button id="qclr" class="qclr" type="button" aria-label="مسح">×</button>
+    </div>
+    <div class="sort">
+      <select id="sort" aria-label="الترتيب">
+        <option value="default">الترتيب الافتراضي</option>
+        <option value="dl">الأكثر تحميلاً</option>
+        <option value="az">أبجدياً A-Z</option>
+        <option value="za">أبجدياً Z-A</option>
+      </select>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div class="meta"><span>النتائج: <b id="n">0</b> لعبة</span><span id="viewed"></span></div>
+  <section class="grid" id="grid"></section>
+  <div class="empty" id="empty" hidden>لا توجد نتائج مطابقة لبحثك</div>
+  <div class="more" id="moreBox"><button id="more" type="button">عرض المزيد</button></div>
+</main>
+
+<section class="about" id="about">
+  <h2>عن الموقع</h2>
+  <p>هذه الصفحة تجمع جميع الألعاب المعربة لمنصة PS5 الموجودة على موقع <b>pspkg.com</b> في مكان واحد وبترتيب سهل، ومنها ألعاب PS4 المعربة التي تعمل على جهاز PS5.</p>
+  <p>عند الضغط على أي لعبة تظهر تفاصيلها (الحجم، النوع، اللغة، المطور...) وزر يفتح صفحة التحميل على pspkg.</p>
+  <p class="note">التحميل يتم من موقع pspkg الرسمي وليس من هنا. هذه الصفحة لا تستضيف أي ملفات.</p>
+</section>
+
+<footer class="footer">
+  <div class="dev-box">تصميم وتطوير : ( بلاي ستور المشتل )</div>
+  <div class="contact">تواصل : <a href="tel:07749932347">07749932347</a></div>
+  <div class="location">موقعنا : بغداد / المشتل / شارع الكوسترات</div>
+  <span class="rights">جميع الحقوق محفوظة &copy; 2026</span>
+</footer>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="mback" id="mback"></div>
+  <div class="mcard" role="dialog" aria-modal="true">
+    <button class="mclose" id="mclose" type="button" aria-label="إغلاق">×</button>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
