@@ -3,9 +3,9 @@
   "use strict";
   var PAGE = 25;
   var TABS = {
-    ps5ar: { file: "data_ps5ar.js?v=3", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
-    ps5:   { file: "data_ps5.js?v=3",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
-    ps4:   { file: "data_ps4.js?v=3",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
+    ps5ar: { file: "data_ps5ar.js?v=4", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
+    ps5:   { file: "data_ps5.js?v=4",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
+    ps4:   { file: "data_ps4.js?v=4",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
   };
   var cur = "", DATA = [], loaded = {};
   var state = { q: "", genre: "", sort: "dl", shown: PAGE, list: [] };
@@ -113,10 +113,11 @@
       row("الحجم", g.size) + row("النوع", g.genre, 1) + row("لغة الشاشة", g.lang, 1) + row("نوع الترجمة", g.tr, 1) +
       row("المطور", g.dev) + row("الناشر", g.pub) + row("سنة الإصدار", g.rel || g.year, 1) + row("اللاعبون", g.players, 1) +
       row("التحميلات", g.dl ? fmt(g.dl) : "") + row("التقييم", g.st && parseFloat(g.st) > 0 ? g.st : "") +
-      '<div class="acts"><button class="abtn sec" type="button" id="cp">نسخ الاسم</button></div></div>';
+      '<div class="acts"><a class="abtn" id="wo" href="https://wa.me/9647749932347?text=" target="_blank" rel="noopener">اطلب هذه اللعبة (واتساب)</a><button class="abtn sec" type="button" id="cp">نسخ الاسم</button></div></div>';
     modal.className = "modal open";
     modal.setAttribute("aria-hidden", "false");
     document.body.className = "locked";
+    $("wo").href = "https://wa.me/9647749932347?text=" + encodeURIComponent("مرحباً، أريد لعبة: " + g.title + (g.titleEn && g.titleEn !== g.title ? " (" + g.titleEn + ")" : ""));
     var cp = $("cp");
     if (cp) cp.onclick = function () {
       var txt = g.title + (g.titleEn && g.titleEn !== g.title ? " (" + g.titleEn + ")" : "");

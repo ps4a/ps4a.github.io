@@ -105,3 +105,20 @@ body:before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;pointer-even
 .tabs button:nth-child(1).on{background:linear-gradient(45deg,var(--pink),#ff5aa8);color:#fff;box-shadow:0 0 14px rgba(255,0,127,.5)}
 @media(max-width:520px){.tabs{display:block}.tabs button{display:block;width:100%;margin:3px 0}}
 .ten{color:var(--muted);font-size:13px;font-weight:700;margin:-6px 0 10px;text-align:left}
+
+.cta{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cta .wa,.wa2{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(45deg,#25d366,#128c4a);color:#fff;text-decoration:none;font:900 17px Tajawal,Tahoma,sans-serif;padding:13px 26px;border-radius:12px;box-shadow:0 0 18px rgba(37,211,102,.5)}
+.cta .wa svg,.wa2 svg{width:24px;height:24px;fill:#fff}
+.cta .ph{display:inline-flex;align-items:center;background:#16224a;border:1px solid #2a4378;color:#fff;text-decoration:none;font:800 16px Tajawal,Tahoma,sans-serif;padding:13px 22px;border-radius:12px}
+.steps{max-width:900px;margin:40px auto 0;padding:0 16px;text-align:center}
+.steps h2{color:var(--gold);font-size:22px;margin-bottom:14px}
+.sgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.st{flex:1 1 240px;background:rgba(13,23,54,.85);border:1px solid #24396b;border-radius:12px;padding:14px}
+.st b{display:block;width:36px;height:36px;line-height:36px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(45deg,var(--pink),#b0005a);color:#fff;font-size:18px}
+.st span{color:#c3cfdf;font-weight:700;font-size:14px;line-height:1.7}
+.wa2{margin-top:16px;font-size:16px;padding:12px 22px}
+.footer .waLink{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
+.footer .waLink svg{width:17px;height:17px;fill:#25d366}
+.fab{position:fixed;left:16px;bottom:16px;z-index:40;width:58px;height:58px;border-radius:50%;background:linear-gradient(45deg,#25d366,#128c4a);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(255,255,255,.15),0 6px 18px rgba(0,0,0,.5)}
+.fab svg{width:32px;height:32px;fill:#fff}
+@media(max-width:520px){.cta .wa,.cta .ph{flex:1 1 100%;justify-content:center}}
