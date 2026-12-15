@@ -1,8 +1,13 @@
 /* play/app.js - ES5 (PS4 compatible) */
 (function () {
   "use strict";
-  var DATA = window.GAMES || [];
   var PAGE = 25;
+  var TABS = {
+    ps5ar: { file: "data_ps5ar.js", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
+    ps5:   { file: "data_ps5.js",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
+    ps4:   { file: "data_ps4.js",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "ألعاب PlayStation 4" }
+  };
+  var cur = "", DATA = [], loaded = {};
   var state = { q: "", genre: "", sort: "default", shown: PAGE, list: [] };
 
   function $(id) { return document.getElementById(id); }
@@ -12,81 +17,54 @@
     });
   }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-  function firstGenre(g) {
-    var s = String(g.genre || "").split(/[،,]/)[0];
-    return s ? s.trim() : "";
-  }
   function lower(s) { return String(s || "").toLowerCase(); }
+  function firstGenre(g) { var s = String(g.genre || "").split(/[،,]/)[0]; return s ? s.trim() : ""; }
+  window.FALLBACK_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#101a3a"/><text x="150" y="205" fill="#8fa0b5" font-family="Arial" font-size="22" text-anchor="middle">PS</text></svg>');
 
-  /* genres chips */
-  var counts = {}, genres = [];
-  var i, g, k;
-  for (i = 0; i < DATA.length; i++) {
-    g = DATA[i]; k = firstGenre(g);
-    if (!k) continue;
-    if (!counts[k]) { counts[k] = 0; genres.push(k); }
-    counts[k]++;
-  }
-  genres.sort(function (a, b) { return counts[b] - counts[a]; });
-  var chips = ['<button type="button" class="chip on" data-g="">الكل <i>' + DATA.length + '</i></button>'];
-  for (i = 0; i < genres.length; i++) {
-    if (counts[genres[i]] < 2) continue;
-    chips.push('<button type="button" class="chip" data-g="' + esc(genres[i]) + '">' + esc(genres[i]) + ' <i>' + counts[genres[i]] + '</i></button>');
-  }
-  $("chips").innerHTML = chips.join("");
-
-  $("chips").onclick = function (e) {
-    var t = e.target;
-    while (t && t !== this && !t.getAttribute("data-g") && t.getAttribute("data-g") !== "") t = t.parentNode;
-    if (!t || t === this) return;
-    var all = this.getElementsByTagName("button");
-    for (var j = 0; j < all.length; j++) all[j].className = "chip";
-    t.className = "chip on";
-    state.genre = t.getAttribute("data-g");
-    state.shown = PAGE;
-    render();
-  };
-
-  /* search */
-  var qEl = $("q");
-  qEl.oninput = function () {
-    state.q = lower(qEl.value).replace(/^\s+|\s+$/g, "");
-    var sp = qEl.parentNode; sp.className = state.q ? "srch has" : "srch";
-    state.shown = PAGE;
-    render();
-  };
-  $("qclr").onclick = function () { qEl.value = ""; qEl.parentNode.className = "srch"; state.q = ""; state.shown = PAGE; render(); qEl.focus(); };
-  $("sort").onchange = function () { state.sort = this.value; state.shown = PAGE; render(); };
-
-  /* cards */
   var SVG_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>';
+  var SVG_ST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>';
   var SVG_SZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>';
   var PS5LOGO = '<svg viewBox="0 0 260 60" class="pslogo" aria-hidden="true"><g fill="#0a0f1e" transform="translate(10,10) scale(.9)"><path d="M22 4 38 34H6z"/><circle cx="70" cy="19" r="15" fill="none" stroke="#0a0f1e" stroke-width="5"/><path d="M100 4l26 30M126 4l-26 30" stroke="#0a0f1e" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="150" y="4" width="28" height="28" rx="2"/></g><text x="185" y="50" font-family="Tajawal,Arial,sans-serif" font-weight="900" font-size="44" fill="#0a0f1e" letter-spacing="-1">PS5</text></svg>';
+  var PS4LOGO = '<svg viewBox="0 0 260 60" class="pslogo" aria-hidden="true"><g fill="#0a0f1e" transform="translate(10,10) scale(.9)"><path d="M22 4 38 34H6z"/><circle cx="70" cy="19" r="15" fill="none" stroke="#0a0f1e" stroke-width="5"/><path d="M100 4l26 30M126 4l-26 30" stroke="#0a0f1e" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="150" y="4" width="28" height="28" rx="2"/></g><text x="185" y="50" font-family="Tajawal,Arial,sans-serif" font-weight="900" font-size="44" fill="#0a0f1e" letter-spacing="-1">PS4</text></svg>';
 
   function cardHTML(g) {
-    var meta = [];
+    var meta = [], badge, logo = PS5LOGO;
     if (g.size) meta.push("<span>" + SVG_SZ + esc(g.size) + "</span>");
     var gr = firstGenre(g);
     if (gr) meta.push('<span class="gn">' + esc(gr) + "</span>");
-    meta.push("<span>" + SVG_DL + fmt(g.dl) + "</span>");
-    return '<a class="gc" href="' + esc(g.href) + '" data-id="' + g.id + '">' +
-      '<div class="bar">' + PS5LOGO + "</div>" +
-      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + ' PS5" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' +
-      '<span class="ar">معربة</span>' + (g.legacy ? '<span class="lg">PS4 تعمل على PS5</span>' : '<span class="plat">PS5</span>') + "</div>" +
-      '<div class="bd"><div class="tt">' + esc(g.title) + "</div><div class=\"mt\">" + meta.join("") + "</div></div></a>";
+    if (g.dl) meta.push("<span>" + SVG_DL + fmt(g.dl) + "</span>");
+    if (g.st && parseFloat(g.st) > 0) meta.push("<span>" + SVG_ST + esc(g.st) + "</span>");
+    if (g.plat === "PS4") { badge = '<span class="plat">PS4</span>'; logo = PS4LOGO; }
+    else if (g.legacy) badge = '<span class="lg">PS4 تعمل على PS5</span>';
+    else if (g.ar) badge = '<span class="ar">معربة</span><span class="plat">PS5</span>';
+    else badge = '<span class="plat">PS5</span>';
+    return '<a class="gc" href="#" data-id="' + g.id + '">' +
+      '<div class="bar">' + logo + "</div>" +
+      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' + badge + "</div>" +
+      '<div class="bd"><div class="tt">' + esc(g.title) + '</div><div class="mt">' + meta.join("") + "</div></div></a>";
   }
-  window.FALLBACK_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#101a3a"/><text x="150" y="205" fill="#8fa0b5" font-family="Arial" font-size="22" text-anchor="middle">PS5</text></svg>');
+
+  /* chips */
+  function buildChips() {
+    var counts = {}, genres = [], i, k;
+    for (i = 0; i < DATA.length; i++) { k = firstGenre(DATA[i]); if (!k) continue; if (!counts[k]) { counts[k] = 0; genres.push(k); } counts[k]++; }
+    genres.sort(function (a, b) { return counts[b] - counts[a]; });
+    var out = ['<button type="button" class="chip on" data-g="">الكل <i>' + DATA.length + '</i></button>'], n = 0;
+    for (i = 0; i < genres.length; i++) { if (counts[genres[i]] < 2) continue; n++; out.push('<button type="button" class="chip" data-g="' + esc(genres[i]) + '">' + esc(genres[i]) + ' <i>' + counts[genres[i]] + '</i></button>'); }
+    $("chips").innerHTML = n ? out.join("") : "";
+    $("chips").style.display = n ? "block" : "none";
+  }
 
   function apply() {
     var q = state.q, list = [];
     for (var j = 0; j < DATA.length; j++) {
       var g = DATA[j];
       if (state.genre && firstGenre(g) !== state.genre) continue;
-      if (q && lower(g.title).indexOf(q) < 0) continue;
+      if (q && (lower(g.title) + " " + lower(g.titleEn)).indexOf(q) < 0) continue;
       list.push(g);
     }
     var s = state.sort;
-    if (s === "dl") list.sort(function (a, b) { return b.dl - a.dl; });
+    if (s === "dl") list.sort(function (a, b) { return (b.dl || 0) - (a.dl || 0); });
     else if (s === "az") list.sort(function (a, b) { return lower(a.title) < lower(b.title) ? -1 : 1; });
     else if (s === "za") list.sort(function (a, b) { return lower(a.title) > lower(b.title) ? -1 : 1; });
     state.list = list;
@@ -102,44 +80,103 @@
     $("moreBox").style.display = end < list.length ? "block" : "none";
     $("viewed").innerHTML = list.length ? "معروض: " + end + " من " + list.length : "";
   }
-  $("more").onclick = function () { state.shown += PAGE * 2; render(); };
 
   /* modal */
   var modal = $("modal");
   function byId(id) { for (var j = 0; j < DATA.length; j++) if (String(DATA[j].id) === String(id)) return DATA[j]; return null; }
-  function row(label, val) { return val ? '<div class="ir"><span class="il">' + label + '</span><span class="iv">' + esc(val) + "</span></div>" : ""; }
+  function shortNames(v) {
+    if (!v) return "";
+    var parts = String(v).split(/,\s*/), out = [], seen = {};
+    for (var i = 0; i < parts.length && out.length < 2; i++) {
+      var p = parts[i].replace(/\b(Ltd\.|LLC|Inc\.|Co\.|Corporation|Limited|AB|SA|S\.A\.S|S\.L|Sp\. ?z ?o\.o|S\.r\.o|KK|B\.V|KG|GmbH|Pte\.)/g, "").replace(/[\s.,]+$/,"").replace(/^[\s,]+/,"").trim();
+      if (p.length > 2 && !seen[p]) { seen[p] = 1; out.push(p); }
+    }
+    var t = out.join(", ");
+    return t.length > 60 ? t.substr(0, 57) + "..." : t;
+  }
+  function row(label, val, raw) { return val ? '<div class="ir"><span class="il">' + label + '</span><span class="iv">' + esc(raw ? val : shortNames(val)) + "</span></div>" : ""; }
   function openModal(id) {
     var g = byId(id); if (!g) return;
+    var badge = g.plat === "PS4" ? '<span class="plat">PS4</span>' : (g.legacy ? '<span class="lg">PS4 تعمل على PS5</span>' : '<span class="plat">PS5</span>');
+    if (g.ar && g.plat !== "PS4") badge = '<span class="ar">معربة</span>' + badge;
     $("mbody").innerHTML =
-      '<div class="mcover"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" onerror="this.onerror=null;this.src=window.FALLBACK_IMG"><span class="ar">معربة</span><span class="' + (g.legacy ? "lg" : "plat") + '">' + (g.legacy ? "PS4 تعمل على PS5" : "PS5") + "</span></div>" +
+      '<div class="mcover"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" onerror="this.onerror=null;this.src=window.FALLBACK_IMG">' + badge + "</div>" +
       '<div class="minfo"><h3 dir="auto">' + esc(g.title) + "</h3>" +
-      row("الحجم", g.size) + row("النوع", g.genre) + row("لغة الشاشة", g.lang) + row("نوع الترجمة", g.tr) +
-      row("المطور", g.dev) + row("الناشر", g.pub) + row("سنة الإصدار", g.rel || g.year) + row("اللاعبون", g.players) +
-      row("التحميلات", fmt(g.dl)) +
-      '<div class="acts"><a class="abtn" href="' + esc(g.href) + '" target="_blank" rel="noopener">صفحة التحميل على pspkg</a>' +
-      '<button class="abtn sec" type="button" id="cp">نسخ الرابط</button></div>' +
-      '<p class="hint">التحميل يتم من موقع pspkg الرسمي.</p></div>';
+      (g.titleEn ? '<p class="ten" dir="ltr">' + esc(g.titleEn) + "</p>" : "") +
+      row("الحجم", g.size) + row("النوع", g.genre, 1) + row("لغة الشاشة", g.lang, 1) + row("نوع الترجمة", g.tr, 1) +
+      row("المطور", g.dev) + row("الناشر", g.pub) + row("سنة الإصدار", g.rel || g.year, 1) + row("اللاعبون", g.players, 1) +
+      row("التحميلات", g.dl ? fmt(g.dl) : "") + row("التقييم", g.st && parseFloat(g.st) > 0 ? g.st : "") +
+      '<div class="acts"><button class="abtn sec" type="button" id="cp">نسخ الاسم</button></div></div>';
     modal.className = "modal open";
     modal.setAttribute("aria-hidden", "false");
     document.body.className = "locked";
     var cp = $("cp");
     if (cp) cp.onclick = function () {
-      var done = function () { cp.innerHTML = "تم نسخ الرابط ✓"; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(g.href).then(done, fallback);
-      else fallback();
-      function fallback() { var t = document.createElement("textarea"); t.value = g.href; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(t); done(); }
+      var txt = g.title + (g.titleEn && g.titleEn !== g.title ? " (" + g.titleEn + ")" : "");
+      var done = function () { cp.innerHTML = "تم النسخ ✓"; };
+      var fb = function () { var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(t); done(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb();
     };
   }
   function closeModal() { modal.className = "modal"; modal.setAttribute("aria-hidden", "true"); document.body.className = ""; }
+  $("mclose").onclick = closeModal;
+  $("mback").onclick = closeModal;
+  document.onkeydown = function (e) { if ((e || window.event).keyCode === 27) closeModal(); };
+
+  /* events */
   $("grid").onclick = function (e) {
     var t = e.target; while (t && t !== this && !t.getAttribute("data-id")) t = t.parentNode;
     if (!t || t === this) return;
     if (e.preventDefault) e.preventDefault(); else e.returnValue = false;
     openModal(t.getAttribute("data-id"));
   };
-  $("mclose").onclick = closeModal;
-  $("mback").onclick = closeModal;
-  document.onkeydown = function (e) { if ((e || window.event).keyCode === 27) closeModal(); };
+  $("chips").onclick = function (e) {
+    var t = e.target;
+    while (t && t !== this && t.getAttribute("data-g") === null) t = t.parentNode;
+    if (!t || t === this) return;
+    var all = this.getElementsByTagName("button");
+    for (var j = 0; j < all.length; j++) all[j].className = "chip";
+    t.className = "chip on";
+    state.genre = t.getAttribute("data-g"); state.shown = PAGE; render();
+  };
+  var qEl = $("q");
+  qEl.oninput = function () {
+    state.q = lower(qEl.value).replace(/^\s+|\s+$/g, "");
+    qEl.parentNode.className = state.q ? "srch has" : "srch";
+    state.shown = PAGE; render();
+  };
+  $("qclr").onclick = function () { qEl.value = ""; qEl.parentNode.className = "srch"; state.q = ""; state.shown = PAGE; render(); qEl.focus(); };
+  $("sort").onchange = function () { state.sort = this.value; state.shown = PAGE; render(); };
+  $("more").onclick = function () { state.shown += PAGE * 2; render(); };
 
-  render();
+  /* tabs */
+  function selectTab(t) {
+    if (!TABS[t]) t = "ps5ar";
+    var btns = $("tabs").getElementsByTagName("button");
+    for (var j = 0; j < btns.length; j++) btns[j].className = btns[j].getAttribute("data-t") === t ? "on" : "";
+    $("htitle").innerHTML = TABS[t].title;
+    $("hsub").innerHTML = TABS[t].sub;
+    cur = t;
+    if (loaded[t]) { DATA = window[TABS[t].varName]; start(); return; }
+    $("grid").innerHTML = "";
+    $("viewed").innerHTML = "جارٍ التحميل...";
+    var s = document.createElement("script");
+    s.src = TABS[t].file;
+    s.onload = function () { loaded[t] = 1; DATA = window[TABS[t].varName] || []; start(); };
+    s.onerror = function () { $("viewed").innerHTML = ""; $("empty").hidden = false; $("empty").innerHTML = "تعذر تحميل الألعاب"; };
+    document.body.appendChild(s);
+  }
+  function start() {
+    state.genre = ""; state.q = ""; state.shown = PAGE;
+    qEl.value = ""; qEl.parentNode.className = "srch";
+    $("empty").innerHTML = "لا توجد نتائج مطابقة لبحثك";
+    buildChips(); render();
+    if (window.location.hash !== "#" + cur) { try { history.replaceState(null, "", "#" + cur); } catch (e) {} }
+  }
+  $("tabs").onclick = function (e) {
+    var t = e.target; while (t && t !== this && !t.getAttribute("data-t")) t = t.parentNode;
+    if (t && t !== this) selectTab(t.getAttribute("data-t"));
+  };
+  window.onhashchange = function () { var h = window.location.hash.slice(1); if (h && h !== cur) selectTab(h); };
+  selectTab(window.location.hash.slice(1) || "ps5ar");
 })();
