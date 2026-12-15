@@ -5,10 +5,10 @@
   var TABS = {
     ps5ar: { file: "data_ps5ar.js", varName: "DATA_PS5AR", title: "ألعاب PS5 المعربة", sub: "جميع الألعاب المعربة لجهاز PlayStation 5" },
     ps5:   { file: "data_ps5.js",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
-    ps4:   { file: "data_ps4.js",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "ألعاب PlayStation 4" }
+    ps4:   { file: "data_ps4.js",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
   };
   var cur = "", DATA = [], loaded = {};
-  var state = { q: "", genre: "", sort: "default", shown: PAGE, list: [] };
+  var state = { q: "", genre: "", sort: "dl", shown: PAGE, list: [] };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -63,10 +63,17 @@
       if (q && (lower(g.title) + " " + lower(g.titleEn)).indexOf(q) < 0) continue;
       list.push(g);
     }
-    var s = state.sort;
-    if (s === "dl") list.sort(function (a, b) { return (b.dl || 0) - (a.dl || 0); });
-    else if (s === "az") list.sort(function (a, b) { return lower(a.title) < lower(b.title) ? -1 : 1; });
-    else if (s === "za") list.sort(function (a, b) { return lower(a.title) > lower(b.title) ? -1 : 1; });
+    var s = state.sort, gi = list.length;
+    var cmp = function (a, b) {
+      var ga = a.grp || 0, gb = b.grp || 0;
+      if (ga !== gb) return ga - gb;
+      if (s === "az") return lower(a.title) < lower(b.title) ? -1 : 1;
+      if (s === "za") return lower(a.title) > lower(b.title) ? -1 : 1;
+      var d = (b.dl || 0) - (a.dl || 0);
+      if (d) return d;
+      return lower(a.title) < lower(b.title) ? -1 : 1;
+    };
+    list.sort(cmp);
     state.list = list;
   }
 
