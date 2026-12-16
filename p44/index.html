@@ -274,6 +274,7 @@ body{overflow:hidden!important;}
         if(s.path==='stages/02_hen_def.js'){ /* the stage names the patch by absolute path */
           txt=txt.split('"/patches/').join('"'+base+'patches/');
           txt=txt.split('URL4 + "?v=" + (+new Date())').join('URL4');
+          txt=txt.split('15bcd0bb546e2164e2640bcded2fa8835d4f769b5043288c9636bc7ec37210fe').join('10f8b748ff65a58f870c9a0c80dedf0732ef34b8ddf7f2dabf41a520be0cce7d');
         }
         if(s.path==='stages/01_fire_bh.js'){
           /* the stage returns its whole result object (r.Z.RAref.RA ...) which
