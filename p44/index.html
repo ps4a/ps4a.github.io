@@ -94,7 +94,7 @@ body{overflow:hidden!important;}
   function L(tag,detail){
     var s=String(tag||'')+(detail==null||detail===''?'':'  '+detail);
     if(s.length>400)s=s.slice(0,400);
-    logText+=s+'\n';
+    logText+='\u202D'+s+'\u202C\n';
     if(logText.length>40000)logText=logText.slice(-24000);
     try{logEl.textContent=logText;logEl.scrollTop=logEl.scrollHeight;}catch(e){}
   }
