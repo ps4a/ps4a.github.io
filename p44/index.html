@@ -157,6 +157,7 @@ body{overflow:hidden!important;}
         real.onerror=function(){fire(x,'error');}; }
     };
     x.setRequestHeader=function(k,v){ if(!route)real.setRequestHeader(k,v); };
+    x.overrideMimeType=function(m){ if(!route){ try{real.overrideMimeType(m);}catch(e){} } };
     x.getResponseHeader=function(k){ if(!route)return real.getResponseHeader(k); return k&&/content-type/i.test(k)?'text/plain':null; };
     x.getAllResponseHeaders=function(){ return route?'content-type: text/plain\r\n':real.getAllResponseHeaders(); };
     x.abort=function(){ aborted=true;
