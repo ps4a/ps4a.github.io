@@ -260,6 +260,18 @@ body{overflow:hidden!important;}
         if(s.path==='stages/02_hen_def.js'){ /* the stage names the patch by absolute path */
           txt=txt.split('"/patches/').join('"'+base+'patches/');
         }
+        if(s.path==='stages/01_fire_bh.js'){
+          /* the stage returns its whole result object (r.Z.RAref.RA ...) which
+             JSON.stringify cannot serialise (circular), so the console's answer
+             was just "[object Object]". The stage text is untouched; it is only
+             wrapped so a compact summary of the SAME result comes back. */
+          txt='(function(){try{var r=('+txt+'\n);var Z=r.Z||null,RA=Z&&Z.RAref||null,K=RA&&RA.KXW||null;'
+             +'return JSON.stringify({ok:true,uid:r.uid,dmemo_fd:r.dmemo_fd,JLE:K?K.JLE:null,'
+             +'sy_ok:(K&&K.sy_call)?K.sy_call.ok:null,kxw_ok:K?K.ok:null,'
+             +'after:(K&&K.after_evict)?{ok:K.after_evict.ok,bad:K.after_evict.bad,sy_call:K.after_evict.sy_call}:null,'
+             +'gate:Z&&Z.F_GATE?"pass":"none",sr:window.__SR_SAFE===true});'
+             +'}catch(e){return "WRAP-ERR:"+(e&&e.message?e.message:String(e));}})()';
+        }
         send(txt);
       },function(e){ fail('تعذر تحميل '+s.path+': '+e); });
     }else send(s.lit);
