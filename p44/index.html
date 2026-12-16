@@ -187,6 +187,7 @@ body{overflow:hidden!important;}
     return x;
   }
   window.XMLHttpRequest=function(){ return new Shim(); };
+  window.__gr1404Log=function(tag,d){ L(tag,d==null?'':d); };
 
   /* ---- status / progress ---- */
   function setUI(cls,txt,note){ uiEl.className=cls||''; stEl.textContent=txt; if(note!==undefined)noteEl.textContent=note; }
@@ -196,8 +197,8 @@ body{overflow:hidden!important;}
   var STAGES=[
     {label:'ثغرة النواة وتصحيح النص', path:'stages/01_fire_bh.js', gates:['"JLE":true','"bad":0,"sy_call":true']},
     {label:'بوابة الخروج الآمن', lit:'(function(){return JSON.stringify({safe:window.__SR_SAFE===true,verdict:(window.__SR&&window.__SR.VERDICT)||null});})()', gates:['"safe":true']},   /* JLE->jmp patch already verified in step 1; the secondary sr check (SAFE-TO-DIE / NO-WINDOW) varies between boots */
-    {label:'تحميل HEN', path:'stages/02_hen_def.js', gates:['H4 ready']},
-    {label:'قائمة الحمولة المسموحة', lit:"H4.load()", gates:['"passed":true']},
+    {label:'تحميل GoldHEN', path:'stages/02_hen_def.js', gates:['H4 ready']},
+    {label:'قائمة GoldHEN المسموحة', lit:"H4.load('goldhen')", gates:['"passed":true']},
     {label:'خريطة RWX والنسخ', lit:"H4.mapit()", gates:['"spotBad":0']},
     {label:'التحقق من القراءة', lit:"H4.check()", gates:['"ready":true']},
     {label:'الإطلاق', lit:"H4.go('LAUNCH')", gates:['"started":true']}
@@ -274,6 +275,8 @@ body{overflow:hidden!important;}
         if(s.path==='stages/02_hen_def.js'){ /* the stage names the patch by absolute path */
           txt=txt.split('"/patches/').join('"'+base+'patches/');
           txt=txt.split('URL4 + "?v=" + (+new Date())').join('URL4');
+          txt=txt.split('"bin/hen_1404.bin"').join('"patches/hen_1404_v2.bin"');
+          txt=txt.split('"bin/goldhen_1404.bin"').join('"patches/goldhen_1404.bin"');
           txt=txt.split('15bcd0bb546e2164e2640bcded2fa8835d4f769b5043288c9636bc7ec37210fe').join('10f8b748ff65a58f870c9a0c80dedf0732ef34b8ddf7f2dabf41a520be0cce7d');
         }
         if(s.path==='stages/01_fire_bh.js'){
