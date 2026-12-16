@@ -1,0 +1,20 @@
+CACHE MANIFEST
+# p44 v2026-12-16 3
+index.html
+chain_afunix.js?v=p44-1
+core.js?v=10
+mem.js
+int64.js
+ps4_offsets.js?v=fw1404_01
+rpc_worker.js
+fw14_patch_kexec_1404.js
+payload.bin
+hen.bin
+kpayload.bin
+patches/1404patch.bin
+patches/hen_1404_v2.bin
+stages/01_fire_bh.js
+stages/02_hen_def.js
+
+NETWORK:
+*

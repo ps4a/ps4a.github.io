@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" manifest="p44.manifest">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="cache-control" content="no-cache">
@@ -67,7 +67,7 @@ body{overflow:hidden!important;}
     <span>النظام: <b id="ps4a-fw">14.04</b></span>
     <span>السلسلة: <b id="ps4a-chain">AF_UNIX 14.04</b></span>
     <span>الاتصال: <b id="ps4a-net">—</b></span>
-    <span class="g">تهكير تلقائي · بدون زر</span>
+    <span>الكاش: <b id="ps4a-cache">—</b></span> <span class="g">تهكير تلقائي · بدون زر</span>
   </div>
   <div id="ps4a-status">جارٍ التحضير…</div>
   <div id="ps4a-note"></div>
@@ -217,7 +217,7 @@ body{overflow:hidden!important;}
   function fetchText(url,cb,eb){
     var x=new RealXHR();
     try{
-      x.open('GET',url+(url.indexOf('?')<0?'?':'&')+'v='+(+new Date()),true);
+      x.open('GET',url,true);
       x.onreadystatechange=function(){ if(x.readyState!==4)return;
         if(x.status===200)cb(x.responseText); else eb('HTTP '+x.status); };
       x.onerror=function(){eb('network');};
@@ -273,6 +273,7 @@ body{overflow:hidden!important;}
         if(S.failed||S.done)return;
         if(s.path==='stages/02_hen_def.js'){ /* the stage names the patch by absolute path */
           txt=txt.split('"/patches/').join('"'+base+'patches/');
+          txt=txt.split('URL4 + "?v=" + (+new Date())').join('URL4');
         }
         if(s.path==='stages/01_fire_bh.js'){
           /* the stage returns its whole result object (r.Z.RAref.RA ...) which
@@ -306,6 +307,25 @@ body{overflow:hidden!important;}
   setUI('run','جارٍ تحضير الثغرة…','انتظر بضع ثوانٍ، لا تغلق الصفحة');
   progress(0);
   setTimeout(function(){ if(!S.armed&&!S.failed)setUI('bad','الثغرة لم تجهز خلال 4 دقائق','أعد تشغيل الجهاز ثم افتح الصفحة مرة أخرى'); },240000);
+  /* ---- offline cache (AppCache, same mechanism as the old ps4a.github.io) ---- */
+  (function(){
+    var el=document.getElementById('ps4a-cache'); if(!el)return;
+    var ac=null; try{ ac=window.applicationCache; }catch(e){}
+    if(!ac){ el.textContent='غير مدعوم'; return; }
+    function up(){
+      var st=ac.status;
+      if(st===0){ el.textContent=navigator.onLine?'جارٍ التجهيز…':'غير موجود'; el.style.color=navigator.onLine?'':'#ff6b6b'; }
+      else if(st===3||st===2){ el.textContent='جارٍ التجهيز…'; el.style.color=''; }
+      else { el.textContent='تم التجهيز ✓'; el.style.color='#34d399'; }
+      if(st===4){ try{ac.swapCache();}catch(e){} }
+    }
+    try{ ac.addEventListener('cached',up,false); ac.addEventListener('downloading',up,false);
+         ac.addEventListener('progress',up,false); ac.addEventListener('updateready',up,false);
+         ac.addEventListener('noupdate',up,false); ac.addEventListener('obsolete',up,false);
+         ac.addEventListener('error',function(){ if(ac.status===0&&!navigator.onLine){el.textContent='غير موجود';el.style.color='#ff6b6b';} },false); }catch(e){}
+    up(); setInterval(up,3000);
+  })();
+
 })();
 </script>
 <script>
