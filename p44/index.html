@@ -225,6 +225,19 @@ body{overflow:hidden!important;}
     }catch(e){eb(e&&e.message?e.message:String(e));}
   }
 
+  var MAXTRIES=3;
+  function tries(){ try{return parseInt(sessionStorage.getItem('p44tries')||'0',10)||0;}catch(e){return 0;} }
+  function retryable(r){ /* step 1 refused BEFORE writing anything (stock check not clean): safe to reload and retry */
+    try{ var j=JSON.parse(r); return j&&j.ok===true&&j.kx&&j.kx.ok===false; }catch(e){ return false; } }
+  function retryJb(r){
+    var n=tries(); var why='';
+    try{ var j=JSON.parse(r); why=' (فحص البايتات: '+j.kx.good+' مطابق، '+(j.kx.bad|0)+' مختلف)'; }catch(e){}
+    if(n>=MAXTRIES){ fail('ثغرة النواة لم تنجح بعد '+n+' محاولات'+why+' — اطفئ الجهاز وشغّله وأعد فتح الصفحة'); return; }
+    try{ sessionStorage.setItem('p44tries',String(n+1)); }catch(e){}
+    L('JB-RETRY','attempt '+(n+1)+' of '+MAXTRIES+' — reloading'+why);
+    setUI('retry','إعادة المحاولة… ('+(n+1)+'/'+MAXTRIES+')','الجهاز نظيف — تعاد الثغرة من البداية');
+    setTimeout(function(){ try{ location.reload(); }catch(e){} },1500);
+  }
   function fail(msg){ if(S.failed||S.done)return; S.failed=true; RESCB=null;
     L('JB-FAILED',msg); setUI('bad','توقف التهكير',msg); progress(0);
     try{localStorage.setItem('p44failed','1');}catch(e){} }
@@ -250,6 +263,7 @@ body{overflow:hidden!important;}
           L('JB'+S.step+'-OK',s.label+'  gate present'); progress(S.step);
           if(i+1<STAGES.length)runStep(i+1); else finish();
         }else{
+          if(i===0&&retryable(r)){ retryJb(r); return; }
           fail('جواب الجهاز لا يحتوي المطلوب ('+s.gates.join(' | ')+') في الخطوة '+S.step+': '+s.label);
         } };
       pushCmd(cmd);
@@ -265,12 +279,14 @@ body{overflow:hidden!important;}
              JSON.stringify cannot serialise (circular), so the console's answer
              was just "[object Object]". The stage text is untouched; it is only
              wrapped so a compact summary of the SAME result comes back. */
-          txt='(function(){try{var r=('+txt+'\n);var Z=r.Z||null,RA=Z&&Z.RAref||null,K=RA&&RA.KXW||null;'
-             +'return JSON.stringify({ok:true,uid:r.uid,dmemo_fd:r.dmemo_fd,JLE:K?K.JLE:null,'
-             +'sy_ok:(K&&K.sy_call)?K.sy_call.ok:null,kxw_ok:K?K.ok:null,'
+          txt='(function(){var __res;try{var r=('+txt+'\n);var Z=r.Z||null,RA=Z&&Z.RAref||null,K=RA&&RA.KXW||null;'
+             +'__res={ok:true,uid:r.uid,JLE:K?K.JLE:null,sy_ok:(K&&K.sy_call)?K.sy_call.ok:null,kxw_ok:K?K.ok:null,'
              +'after:(K&&K.after_evict)?{ok:K.after_evict.ok,bad:K.after_evict.bad,sy_call:K.after_evict.sy_call}:null,'
-             +'gate:Z&&Z.F_GATE?"pass":"none",sr:window.__SR_SAFE===true});'
-             +'}catch(e){return "WRAP-ERR:"+(e&&e.message?e.message:String(e));}})()';
+             +'gate:Z&&Z.F_GATE?"pass":"none",sr:window.__SR_SAFE===true,'
+             +'kx:(RA&&RA.KX)?{ok:RA.KX.ok,good:RA.KX.good,bad:RA.KX.bad,skipped:RA.KX.skipped,step:RA.KX.step}:null,'
+             +'kxw_rows:K?(K.rows||[]).length:null,EXC:Z?Z.EXC:null,runs:r.runs?r.runs.length:null};'
+             +'}catch(e){__res={ok:false,err:(e&&e.message?e.message:String(e))};}'
+             +'return JSON.stringify(__res);})()';
         }
         send(txt);
       },function(e){ fail('تعذر تحميل '+s.path+': '+e); });
