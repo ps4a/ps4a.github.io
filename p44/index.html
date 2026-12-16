@@ -323,7 +323,9 @@ body{overflow:hidden!important;}
          ac.addEventListener('progress',up,false); ac.addEventListener('updateready',up,false);
          ac.addEventListener('noupdate',up,false); ac.addEventListener('obsolete',up,false);
          ac.addEventListener('error',function(){ if(ac.status===0&&!navigator.onLine){el.textContent='غير موجود';el.style.color='#ff6b6b';} },false); }catch(e){}
-    up(); setInterval(up,3000);
+    var last=-1; function logst(){ try{ if(ac.status!==last){ last=ac.status; L('CACHE','status='+ac.status+' online='+navigator.onLine); } }catch(e){} }
+    up(); logst(); setInterval(function(){up();logst();},3000);
+    if(!navigator.onLine&&ac.status===0){ setUI('bad','الكاش غير موجود على هذا الجهاز','افتح الصفحة مرة وحدة والإنترنت مفتوح حتى يتجهّز الكاش'); }
   })();
 
 })();
