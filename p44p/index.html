@@ -310,7 +310,7 @@ body{overflow:hidden!important;}
     },300); };
 
 /* ---- PS4 Pro toggle: one tap, remembered ---- */
-(function(){var el=document.getElementById('ps4a-model');if(!el)return;var b=el.getElementsByTagName('b')[0];
+(function(){var el=document.getElementById('ps4a-model');if(!el)return;try{localStorage.setItem('p44pro','1');}catch(e){}var b=el.getElementsByTagName('b')[0];
  function up(){var p=false;try{p=localStorage.getItem('p44pro')==='1';}catch(e){} b.textContent=p?'PS4 Pro':'عادي/Slim'; if(p)el.className='pro'; else el.className=''; }
  up(); el.addEventListener('click',function(){return;var p=false;try{p=localStorage.getItem('p44pro')==='1';}catch(e){} try{localStorage.setItem('p44pro',p?'0':'1');}catch(e){} up();},false);})();
   setUI('run','جارٍ تحضير الثغرة…','انتظر بضع ثوانٍ، لا تغلق الصفحة');
