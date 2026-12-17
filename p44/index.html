@@ -55,6 +55,7 @@ body{overflow:hidden!important;}
 #ps4a-ui.run #ps4a-status{color:#ffe08a;}
 #ps4a-note{min-height:18px;max-width:92vw;}
 #state,#out{display:none!important;}
+#ps4a-model{cursor:pointer;} #ps4a-model.pro{color:#ffd166;border-color:#ffd166;}
 </style>
 </head>
 <body>
@@ -67,7 +68,7 @@ body{overflow:hidden!important;}
     <span>النظام: <b id="ps4a-fw">14.04</b></span>
     <span>السلسلة: <b id="ps4a-chain">AF_UNIX 14.04</b></span>
     <span>الاتصال: <b id="ps4a-net">—</b></span>
-    <span>الكاش: <b id="ps4a-cache">—</b></span> <span class="g">تهكير تلقائي · بدون زر</span>
+    <span>الكاش: <b id="ps4a-cache">—</b></span> <span id="ps4a-model">النموذج: <b>عادي/Slim</b></span> <span class="g">تهكير تلقائي · بدون زر</span>
   </div>
   <div id="ps4a-status">جارٍ التحضير…</div>
   <div id="ps4a-note"></div>
@@ -308,6 +309,10 @@ body{overflow:hidden!important;}
       S.started=true; runStep(0);
     },300); };
 
+/* ---- PS4 Pro toggle: one tap, remembered ---- */
+(function(){var el=document.getElementById('ps4a-model');if(!el)return;var b=el.getElementsByTagName('b')[0];
+ function up(){var p=false;try{p=localStorage.getItem('p44pro')==='1';}catch(e){} b.textContent=p?'PS4 Pro':'عادي/Slim'; if(p)el.className='pro'; else el.className=''; }
+ up(); el.addEventListener('click',function(){var p=false;try{p=localStorage.getItem('p44pro')==='1';}catch(e){} try{localStorage.setItem('p44pro',p?'0':'1');}catch(e){} up();},false);})();
   setUI('run','جارٍ تحضير الثغرة…','انتظر بضع ثوانٍ، لا تغلق الصفحة');
   progress(0);
   setTimeout(function(){ if(!S.armed&&!S.failed)setUI('bad','الثغرة لم تجهز خلال 4 دقائق','أعد تشغيل الجهاز ثم افتح الصفحة مرة أخرى'); },240000);
