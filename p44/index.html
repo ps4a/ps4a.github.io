@@ -342,7 +342,7 @@ body{overflow:hidden!important;}
 <script>
 (function(){
   var m=document.createElement("script");m.type="module";
-  m.src="./chain_afunix.js?v=p44-1";document.body.appendChild(m);
+  var _pr=false;try{_pr=localStorage.getItem('p44pro')==='1';}catch(e){}m.src=_pr?"./pro/chain_afunix.js?v=p44-pro-1":"./chain_afunix.js?v=p44-1";document.body.appendChild(m);
 })();
 </script>
 </body>
