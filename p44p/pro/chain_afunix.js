@@ -316,7 +316,7 @@ function makeRpc(worker) {
         const primitiveAttempts = /^[1-6]$/.test(primitiveAttemptsText)
             ? parseInt(primitiveAttemptsText, 10) : 6;
         const wantGoldhen = params.get("payload") === "goldhen" || window.selectedPayload === "goldhen";
-        const payloadKind = wantGoldhen ? "goldhen" : "hen";
+        const payloadKind = "goldhen";
         const payloadLabel = wantGoldhen ? "GoldHEN" : "HEN";
         markQuiet("INIT-1404",
             "h1=" + params.get("h1") + " repl=" + params.get("repl")
