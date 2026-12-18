@@ -63,7 +63,7 @@ body{overflow:hidden!important;}
 (function(){if(window.__NO_REDIRECT)return;
  var ac=null;try{ac=window.applicationCache;}catch(e){}
  var el=document.getElementById('ps4a-status'),nt=document.getElementById('ps4a-note');
- function go(){try{location.replace('./exploit.html');}catch(e){try{location.href='./exploit.html';}catch(e2){}}}
+ function go(){var u=location.pathname.replace(/index\.html$/,'')+'exploit.html';try{location.replace(u);}catch(e){try{location.href=u;}catch(e2){}}}
  function ready(){return ac&&ac.status===1;}
  function chk(){if(ready()){setTimeout(go,300);return true;}return false;}
  if(!chk()){
