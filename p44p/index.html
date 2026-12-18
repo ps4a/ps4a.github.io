@@ -334,7 +334,7 @@ else{ui.className='bad';st.textContent='توقف التهكير';var m=document.
  up(); el.addEventListener('click',function(){return;var p=false;try{p=localStorage.getItem('p44pro')==='1';}catch(e){} try{localStorage.setItem('p44pro',p?'0':'1');}catch(e){} up();},false);})();
   setUI('run','جارٍ تحضير الثغرة…','انتظر بضع ثوانٍ، لا تغلق الصفحة');
   progress(0);
-  setTimeout(function(){ if(!S.armed&&!S.failed)setUI('bad','الثغرة لم تجهز خلال 4 دقائق','أعد تشغيل الجهاز ثم افتح الصفحة مرة أخرى'); },240000);
+  setTimeout(function(){ if(!S.armed&&!S.failed)setUI('bad','الثغرة لم تجهز خلال 15 دقيقة','أعد تشغيل الجهاز ثم افتح الصفحة مرة أخرى'); },900000);
   /* ---- offline cache (AppCache, same mechanism as the old ps4a.github.io) ---- */
   (function(){
     var el=document.getElementById('ps4a-cache'); if(!el)return;
