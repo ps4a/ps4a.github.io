@@ -1,8 +1,10 @@
 CACHE MANIFEST
-# p44 v2026-12-18 12
+# p44 v2026-12-18 13
 /p44/
 /p44/index.html
+/p44/exploit.html
 index.html
+exploit.html
 chain_afunix.js?v=p44-1
 core.js?v=10
 mem.js

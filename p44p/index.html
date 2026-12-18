@@ -60,6 +60,20 @@ body{overflow:hidden!important;}
 </head>
 <body>
 <script>
+(function(){if(window.__NO_REDIRECT)return;
+ var ac=null;try{ac=window.applicationCache;}catch(e){}
+ var el=document.getElementById('ps4a-status'),nt=document.getElementById('ps4a-note');
+ function go(){try{location.replace('./exploit.html');}catch(e){try{location.href='./exploit.html';}catch(e2){}}}
+ function ready(){return ac&&ac.status===1;}
+ function chk(){if(ready()){setTimeout(go,300);return true;}return false;}
+ if(!chk()){
+  if(el)el.textContent='جارٍ تجهيز الكاش…'; if(nt)nt.textContent='لا تغلق الصفحة';
+  var t=setInterval(function(){if(chk())clearInterval(t);},400);
+  setTimeout(function(){clearInterval(t);if(!navigator.onLine&&el){el.textContent='الكاش غير موجود';if(nt)nt.textContent='افتح الصفحة مرة وحدة والإنترنت مفتوح';}else{go();}},6000);
+ }
+})();
+</script>
+<script>
 window.__finishUI=function(ok){try{var st=document.getElementById('ps4a-status'),ui=document.getElementById('ps4a-ui'),nt=document.getElementById('ps4a-note');
 if(ok){ui.className='ok';st.textContent='تم التهكير بنجاح ✓';nt.textContent='الجهاز يشتغل الآن بثغرة GoldHEN';}
 else{ui.className='bad';st.textContent='توقف التهكير';var m=document.getElementById('state');if(m&&m.textContent)nt.textContent=m.textContent;}}catch(e){}};
