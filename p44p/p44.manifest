@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# p44 v2026-12-18 6
+# p44 v2026-12-18 7
 /p44p/
 /p44p/index.html
 index.html
@@ -20,6 +20,7 @@ stages/01_fire_bh.js
 stages/02_hen_def.js
 js/stages/01_fire_bh.js
 js/stages/02_hen_def.js
+pro/chain_afunix.js?v=p44-pro-1
 pro/chain_afunix.js
 pro/core.js
 pro/mem.js
