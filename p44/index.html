@@ -112,7 +112,7 @@ body{overflow:hidden!important;}
 
   /* ---- bootstrap settings must live in location.search (bootstrap is
          never edited; index.html pushes them with replaceState) ---- */
-  var Q="h1=1&repl=1&verbose=1&slots=5000000&primattempts=3";
+  var _PRO=false;try{_PRO=localStorage.getItem("p44pro")==="1";}catch(e){} var Q="h1=1&repl=1&verbose=1&slots=5000000&primattempts=3"+(_PRO?"&telemetry=1&model=pro&pro_dmem_manual=1&payload=goldhen":"");
   var BARE=location.pathname;
   function setQ(q){try{history.replaceState(null,'',q?(BARE+'?'+q):BARE);}catch(e){}}
   if(location.search.indexOf('slots=')<0)setQ(Q);
@@ -342,7 +342,7 @@ body{overflow:hidden!important;}
 <script>
 (function(){
   var m=document.createElement("script");m.type="module";
-  var _pr=false;try{_pr=localStorage.getItem('p44pro')==='1';}catch(e){}m.src=_pr?"./pro/chain_afunix.js?v=p44-pro-1":"./chain_afunix.js?v=p44-1";document.body.appendChild(m);
+  var _pr=false;try{_pr=localStorage.getItem('p44pro')==='1';}catch(e){}if(_pr){try{window.__gr1404Query="pro_dmem_manual=1&h1=1&repl=1&verbose=1&slots=5000000&primattempts=3&model=pro&payload=goldhen";}catch(e){}}m.src=_pr?"./pro/chain_afunix.js?v=p44-pro-1":"./chain_afunix.js?v=p44-1";document.body.appendChild(m);
 })();
 </script>
 </body>
