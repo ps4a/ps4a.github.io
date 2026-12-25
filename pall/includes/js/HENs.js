@@ -10,8 +10,8 @@ var GOLDHEN_VERSIONS = {
 var GOLDHEN_DEFAULT = 'GHv2.4b19.3'; // Newest bundled beta; use a firmware-specific fallback where required.
 var HEN_BASE_PATH   = './includes/payloads/HEN/';
 var DEFAULT_HEN     = 'GoldHEN';
-var AUTO_JB_MIGRATION_KEY = 'pallGoldHENAutoJbMigration';
-var AUTO_JB_MIGRATION_VERSION = 'build4';
+var AUTO_JB_SESSION_INIT_KEY = 'pallAutoJbSessionInit';
+var AUTO_JB_SESSION_INIT_VERSION = 'build5';
 
 function getGoldHENDefaultForFirmware(firmware) {
     var fw = parseFloat(firmware || getPs4FwVersion());
@@ -33,12 +33,13 @@ function applyAutoJbPreferenceMigration() {
     var fw = parseFloat(fwVersion);
     if (!isPS4Console() || isNaN(fw) || !isFirmwareSupported(fw) || !hasFirmwareCachePage(fwVersion)) return;
 
-    // Turn Auto-Jailbreak on once for existing users as well as new users.
-    // Users can still turn it off later from settings.
-    if (storage.getString(AUTO_JB_MIGRATION_KEY, '') !== AUTO_JB_MIGRATION_VERSION) {
-        storage.set('autoJb', true);
+    // This host is automatic-only on supported PS4 firmware.
+    storage.set('autoJb', true);
+    // Initialize the session once, but preserve the false value jailbreak() sets
+    // after an attempt so a same-session reload cannot create an exploit loop.
+    if (storage.session.getString(AUTO_JB_SESSION_INIT_KEY, '') !== AUTO_JB_SESSION_INIT_VERSION) {
         storage.session.set('autoJb', true);
-        storage.set(AUTO_JB_MIGRATION_KEY, AUTO_JB_MIGRATION_VERSION);
+        storage.session.set(AUTO_JB_SESSION_INIT_KEY, AUTO_JB_SESSION_INIT_VERSION);
     }
 }
 

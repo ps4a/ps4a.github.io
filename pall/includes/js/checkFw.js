@@ -5,6 +5,7 @@ function CheckFW() {
     var ps4Console = isPS4Console();
     var fwVersion = getPs4FwVersion();
     var isLocalServer = isLocalIP(window.location.hostname);
+    var autoModeStatus = document.getElementById('auto-mode-status');
 
     var elementsToHide = [
         'ps-logo-container', 'choosejb-initial', 'exploit-main-screen', 'scrollDown',
@@ -12,6 +13,7 @@ function CheckFW() {
     ];
 
     if (ps4Console) {
+        if (document.body) document.body.classList.add('p44-auto-mode');
         window.ps4Fw = fwVersion;
         user.ip = '127.0.0.1';
         user.ps4Fw = fwVersion;
@@ -19,6 +21,15 @@ function CheckFW() {
         var fwNum = parseFloat(fwVersion);
         var supported = isFirmwareSupported(fwNum) && hasFirmwareCachePage(fwVersion);
         updateHenFlavorVisibility(fwVersion);
+        if (autoModeStatus) {
+            if (!supported) {
+                autoModeStatus.textContent = 'هذا الإصدار غير مدعوم؛ لن يتم تشغيل أي استغلال.';
+            } else if (isFirmwareCacheReady(fwVersion)) {
+                autoModeStatus.textContent = 'تم كشف النظام. جاري تجهيز التفعيل التلقائي...';
+            } else {
+                autoModeStatus.textContent = 'تم كشف النظام. جاري التحقق من الكاش تلقائيًا...';
+            }
+        }
         if (supported) {
             ui.ps4FwStatus.style.color = 'green';
 
@@ -76,6 +87,8 @@ function CheckFW() {
         }
     } else {
         // --- Non-PS4 browser ---
+        if (document.body) document.body.classList.remove('p44-auto-mode');
+        if (autoModeStatus) autoModeStatus.textContent = 'افتح الرابط من متصفح PS4 حتى يتم كشف النظام تلقائيًا.';
         user.platform = 'Unknown platform';
         if (/Android/.test(userAgent)) user.platform = 'Android';
         else if (/iPhone|iPad|iPod/.test(userAgent)) user.platform = 'iOS';

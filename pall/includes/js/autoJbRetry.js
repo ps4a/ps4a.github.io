@@ -56,8 +56,10 @@ function autoJailbreak() {
 // Storage retry value true but no sessionStorage value? use timer.
 function autoJailbreakTimer(permanentJb) {
     var timer = getAutoJbTimer();
+    var statusTarget = document.getElementById('auto-mode-status') || ui.clickToStartText;
     // skip timer if timer is set to 0
     if (timer <= 0 && storage.session.getBoolean('autoJbRetry', true)){
+        if (statusTarget) statusTarget.textContent = 'جاري التفعيل تلقائيًا...';
         toggleVisibility('autoJbTempStop');
         jailbreak();
         return;
@@ -70,15 +72,15 @@ function autoJailbreakTimer(permanentJb) {
     var message = permanentJb ? autoJbText : autoJbRetryText;
 
     // paste this again so it displays immediately on page load
-    if (ui.clickToStartText) {
-        ui.clickToStartText.textContent = message.replace('{seconds}', timer);
-        ui.clickToStartText.style.fontSize = "15px";
+    if (statusTarget) {
+        statusTarget.textContent = message.replace('{seconds}', timer);
+        statusTarget.style.fontSize = "15px";
     }
     autoJbInterval = setInterval(function () {
         timer--;
-        if (ui.clickToStartText) {
-            ui.clickToStartText.textContent = message.replace('{seconds}', timer);
-            ui.clickToStartText.style.fontSize = "15px";
+        if (statusTarget) {
+            statusTarget.textContent = message.replace('{seconds}', timer);
+            statusTarget.style.fontSize = "15px";
         }
         if (timer <= 0) {
             clearInterval(autoJbInterval);

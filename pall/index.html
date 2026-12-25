@@ -85,10 +85,30 @@
         #p44-source-footer { padding: 18px 14px 30px; text-align: center; color: #8c8778; font-size: 12px; border-top: 1px solid rgba(242,185,11,.18); }
         #p44-source-footer a { color: #f2c64e; text-decoration: underline; }
         @media (max-width: 560px) { #p44-brand { font-size: 24px; } #ps-logo-container { width: 132px; height: 132px; } }
+        body.p44-auto-mode button,
+        body.p44-auto-mode input,
+        body.p44-auto-mode select,
+        body.p44-auto-mode summary { display: none !important; }
+        body.p44-auto-mode #initial-screen > header,
+        body.p44-auto-mode #pslogo,
+        body.p44-auto-mode #choosejb-initial,
+        body.p44-auto-mode #click-to-start-text,
+        body.p44-auto-mode #stopAutoJb,
+        body.p44-auto-mode #scrollDown,
+        body.p44-auto-mode #henSelection,
+        body.p44-auto-mode #exploitActions,
+        body.p44-auto-mode #successRate,
+        body.p44-auto-mode #payloadsSection,
+        body.p44-auto-mode .secondHostBtn,
+        body.p44-auto-mode #about-popup-overlay,
+        body.p44-auto-mode #settings-popup-overlay,
+        body.p44-auto-mode #theme-popup-overlay,
+        body.p44-auto-mode #choose-fanThreshold-overlay { display: none !important; }
+        #auto-mode-status { color: #f5c542; font-weight: 700; text-align: center; min-height: 24px; margin: 10px 0; }
     </style>
 </head>
 
-<body class="bg-gray-900 text-white">
+<body class="bg-gray-900 text-white p44-auto-mode">
     <main class="mainContainer">
         <section id="initial-screen" class="relative flex flex-col items-center justify-center min-h-screen p-6 transition-opacity duration-700
             opacity-100">
@@ -150,7 +170,8 @@
                 </div>
             </button>
             <h1 id="p44-brand">P44 · WebKitty</h1>
-            <p id="p44-subtitle">واجهة PS4 · فحص النظام والكاش تلقائيًا</p>
+            <p id="p44-subtitle">كشف النظام واختيار HEN والتفعيل تلقائيًا</p>
+            <p id="auto-mode-status" aria-live="polite">جاري كشف النظام...</p>
             <h3 class="text-white/70 text-lg mt-4" id="click-to-start-text"></h3>
             <button onclick="clearInterval(autoJbInterval);"
                 class="hidden mt-2 bg-red-600 hover:bg-red-700 p-3 rounded font-semibold transition-colors"
