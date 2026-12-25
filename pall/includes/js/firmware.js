@@ -262,7 +262,7 @@ function getChainLabel(chainId) {
     return chainLabel.label;
 }
 
-var PALL_CACHE_REVISION = 'pall-2026-12-25-build5';
+var PALL_CACHE_REVISION = 'pall-2026-12-25-build6';
 
 function isFirmwareCacheReady(fwVersion) {
     if (!fwVersion) return false;

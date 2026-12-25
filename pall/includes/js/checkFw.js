@@ -87,7 +87,6 @@ function CheckFW() {
         }
     } else {
         // --- Non-PS4 browser ---
-        if (document.body) document.body.classList.remove('p44-auto-mode');
         if (autoModeStatus) autoModeStatus.textContent = 'افتح الرابط من متصفح PS4 حتى يتم كشف النظام تلقائيًا.';
         user.platform = 'Unknown platform';
         if (/Android/.test(userAgent)) user.platform = 'Android';
