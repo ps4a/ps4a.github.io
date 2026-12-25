@@ -85,25 +85,26 @@
         #p44-source-footer { padding: 18px 14px 30px; text-align: center; color: #8c8778; font-size: 12px; border-top: 1px solid rgba(242,185,11,.18); }
         #p44-source-footer a { color: #f2c64e; text-decoration: underline; }
         @media (max-width: 560px) { #p44-brand { font-size: 24px; } #ps-logo-container { width: 132px; height: 132px; } }
-        body.p44-auto-mode button,
-        body.p44-auto-mode input,
-        body.p44-auto-mode select,
-        body.p44-auto-mode summary { display: none !important; }
-        body.p44-auto-mode #initial-screen > header,
-        body.p44-auto-mode #pslogo,
-        body.p44-auto-mode #choosejb-initial,
-        body.p44-auto-mode #click-to-start-text,
-        body.p44-auto-mode #stopAutoJb,
-        body.p44-auto-mode #scrollDown,
-        body.p44-auto-mode #henSelection,
-        body.p44-auto-mode #exploitActions,
-        body.p44-auto-mode #successRate,
-        body.p44-auto-mode #payloadsSection,
-        body.p44-auto-mode .secondHostBtn,
-        body.p44-auto-mode #about-popup-overlay,
-        body.p44-auto-mode #settings-popup-overlay,
-        body.p44-auto-mode #theme-popup-overlay,
-        body.p44-auto-mode #choose-fanThreshold-overlay { display: none !important; }
+        /* Keep controls hidden even when exploit scripts replace body.className. */
+        body button,
+        body input,
+        body select,
+        body summary { display: none !important; }
+        body #initial-screen > header,
+        body #pslogo,
+        body #choosejb-initial,
+        body #click-to-start-text,
+        body #stopAutoJb,
+        body #scrollDown,
+        body #henSelection,
+        body #exploitActions,
+        body #successRate,
+        body #payloadsSection,
+        body .secondHostBtn,
+        body #about-popup-overlay,
+        body #settings-popup-overlay,
+        body #theme-popup-overlay,
+        body #choose-fanThreshold-overlay { display: none !important; }
         #auto-mode-status { color: #f5c542; font-weight: 700; text-align: center; min-height: 24px; margin: 10px 0; }
     </style>
 </head>
