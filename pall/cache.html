@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <title>P44 · حفظ كاش WebKitty</title>
+    <meta name="author" content="ArabPixel">
+    <link rel="stylesheet" href="./includes/css/colors/default.css">
+    <link rel="stylesheet" href="./includes/css/layouts/index.css">
+    <link rel="stylesheet" href="./includes/css/cache.css">
+    <style>
+        html, body { min-height: 100%; background: #08090b !important; color: #f5f5f5; font-family: Arial, sans-serif; }
+        body { background: radial-gradient(ellipse at 50% 18%, rgba(111,82,11,.22), transparent 52%), #08090b !important; }
+        .cache-screen { position: relative; width: 92%; max-width: 680px; margin: 12vh auto 0; padding: 34px 26px; border: 1px solid rgba(242,185,11,.38); border-radius: 20px; background: rgba(16,17,19,.96); box-shadow: 0 18px 55px rgba(0,0,0,.42), 0 0 34px rgba(242,185,11,.09); text-align: center; }
+        .cache-brand { color: #f5c542; font-size: 13px; font-weight: 700; letter-spacing: .12em; margin-bottom: 12px; }
+        .cache-title { color: #fff; font-size: 32px; font-weight: 800; margin: 0 0 14px; }
+        .cache-subtitle { min-height: 28px; color: #d7d0bd; margin-top: 18px; }
+        .progress-bar-wrap { width: 100%; height: 14px; margin: 18px 0; overflow: hidden; border: 1px solid rgba(242,185,11,.42); border-radius: 999px; background: #1d1d1b; }
+        .progress-bar-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9b7100, #f2c64e); transition: width .25s ease; }
+        .cache-instruction { margin: 22px auto 0; padding: 18px; border: 1px solid rgba(242,185,11,.5); border-radius: 15px; background: rgba(242,185,11,.09); color: #fff4cc; line-height: 1.9; }
+        .cache-instruction strong { display: block; color: #f5c542; font-size: 19px; margin-bottom: 5px; }
+        .cache-failure, .cache-unsupported { display: none; margin: 20px auto 0; padding: 16px; border: 1px solid rgba(255,93,82,.55); border-radius: 14px; background: rgba(120,30,24,.2); color: #ffd7d2; line-height: 1.8; }
+        .cache-action { margin-top: 12px; padding: 10px 18px; border: 1px solid rgba(242,185,11,.6); border-radius: 10px; background: #795800; color: white; font-weight: 700; cursor: pointer; }
+        #fwElement { position: static !important; margin: 15px 0 0; color: #cfc7b0; font-size: 14px; }
+        #cacheFrame { position: absolute; width: 1px; height: 1px; left: -10000px; border: 0; }
+        #cacheLegal { margin: 24px auto; text-align: center; color: #827d70; font-size: 12px; }
+        @media (max-width: 560px) { .cache-screen { margin-top: 8vh; padding: 28px 18px; } .cache-title { font-size: 24px; } }
+    </style>
+</head>
+<body>
+    <main class="mainContainer">
+        <section class="cache-screen" aria-live="polite">
+            <div class="cache-brand">P44 · WEBKITTY</div>
+            <h1 class="cache-title">حفظ الكاش على جهاز PS4</h1>
+            <div class="progress-bar-wrap" role="progressbar" aria-label="تقدم الكاش">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <p class="cache-subtitle" id="cacheStatus">جاري فحص إصدار النظام...</p>
+            <p id="fwElement"></p>
+            <div class="cache-instruction" id="cacheInstruction" style="display:none">
+                <strong>اكتمل حفظ الكاش</strong>
+                هسه سكّر متصفح الإنترنت بالكامل من قائمة جهاز PS4 باختيار <b>Close Application</b>،
+                وبعدها افتح المتصفح من جديد وارجع لنفس رابط <b>/pall</b>.
+                راح ينكشف إصدار النظام وتشتغل السلسلة المطابقة تلقائيًا إذا كانت مدعومة.
+            </div>
+            <div class="cache-failure" id="cacheFailure">
+                تعذر حفظ الكاش. تأكد من اتصال الإنترنت والمساحة المتاحة، ثم أعد المحاولة.
+                <div id="cacheErrorDetail"></div>
+                <button class="cache-action" onclick="window.location.reload()">إعادة المحاولة</button>
+            </div>
+            <div class="cache-unsupported" id="cacheUnsupported">
+                هذا الإصدار غير مدعوم في نسخة WebKitty الموجودة هنا، أو ماكو صفحة كاش مطابقة له.
+                ما راح يتم تشغيل أي سلسلة استغلال.
+            </div>
+        </section>
+        <div id="cacheLegal">WebKitty · التصميم مستوحى من P44 · <a href="./LICENSE" style="color:#f2c64e">AGPL-3.0</a></div>
+    </main>
+    <iframe id="cacheFrame" src="about:blank" title="firmware cache"></iframe>
+
+    <script src="./includes/js/storage.js"></script>
+    <script src="./includes/js/testMode.js"></script>
+    <script src="./includes/js/firmware.js"></script>
+    <script>
+        var fwVersion = getPs4FwVersion();
+        var targetPage = fwVersion ? getCachePage(fwVersion) : null;
+        var supported = !!fwVersion && isFirmwareSupported(fwVersion) && hasFirmwareCachePage(fwVersion) && !!targetPage;
+        var statusEl = document.getElementById('cacheStatus');
+        var fillEl = document.getElementById('progressFill');
+        var frame = document.getElementById('cacheFrame');
+        var fwEl = document.getElementById('fwElement');
+        var instructionEl = document.getElementById('cacheInstruction');
+        var failureEl = document.getElementById('cacheFailure');
+        var unsupportedEl = document.getElementById('cacheUnsupported');
+
+        function finishCache(message) {
+            fillEl.style.width = '100%';
+            statusEl.textContent = message;
+            markFirmwareCacheReady(fwVersion);
+            instructionEl.style.display = 'block';
+        }
+
+        function showUnsupported(message) {
+            statusEl.textContent = message;
+            unsupportedEl.style.display = 'block';
+            frame.src = 'about:blank';
+        }
+
+        fwEl.textContent = fwVersion ? ('إصدار النظام: ' + fwVersion) : 'تعذر قراءة إصدار النظام';
+
+        if (navigator.userAgent.indexOf('PlayStation 4') === -1) {
+            showUnsupported('افتح هذه الصفحة من متصفح جهاز PS4 حتى يتم كشف النظام وحفظ الكاش.');
+        } else if (!supported) {
+            showUnsupported('إصدار النظام غير مدعوم: لا توجد سلسلة وملفات كاش مطابقة.');
+        } else {
+            statusEl.textContent = 'جاري تجهيز كاش النظام ' + fwVersion + '...';
+            window.addEventListener('message', function (event) {
+                var data = event.data;
+                if (!data || !data.type) return;
+
+                if (data.type === 'CACHE_CHECKING') {
+                    statusEl.textContent = 'جاري فحص وجود تحديث للكاش...';
+                } else if (data.type === 'CACHE_DOWNLOADING') {
+                    statusEl.textContent = 'جاري تنزيل ملفات الكاش...';
+                } else if (data.type === 'CACHE_PROGRESS') {
+                    if (typeof data.percent === 'number' && data.percent >= 0) {
+                        var percent = Math.max(0, Math.min(100, data.percent));
+                        fillEl.style.width = percent + '%';
+                        statusEl.textContent = 'جاري حفظ الكاش... ' + Math.round(percent) + '%';
+                    } else if (data.loaded && data.total) {
+                        statusEl.textContent = 'جاري حفظ الملفات (' + data.loaded + ' من ' + data.total + ')';
+                    } else {
+                        statusEl.textContent = 'جاري حفظ ملفات الكاش...';
+                    }
+                } else if (data.type === 'CACHE_COMPLETE') {
+                    finishCache('اكتمل حفظ الكاش بنجاح.');
+                } else if (data.type === 'CACHE_UPDATED') {
+                    finishCache('تم تحديث الكاش وحفظ أحدث الملفات.');
+                } else if (data.type === 'CACHE_UP_TO_DATE') {
+                    finishCache('الكاش محفوظ ومحدّث مسبقًا.');
+                } else if (data.type === 'CACHE_ERROR') {
+                    fillEl.style.width = '0';
+                    statusEl.textContent = 'صار خطأ أثناء حفظ الكاش.';
+                    document.getElementById('cacheErrorDetail').textContent = data.reason ? String(data.reason) : '';
+                    failureEl.style.display = 'block';
+                }
+            }, false);
+            frame.src = targetPage;
+        }
+    </script>
+</body>
+</html>
