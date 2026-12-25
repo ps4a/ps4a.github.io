@@ -7,21 +7,56 @@ var GOLDHEN_VERSIONS = {
     'GHv2.4b18.10': 'goldhen_v2.4b18.10.bin',
 };
 
-var GOLDHEN_DEFAULT = 'GHv2.4b19.3'; // Latest
+var GOLDHEN_DEFAULT = 'GHv2.4b19.3'; // Newest bundled beta; use a firmware-specific fallback where required.
 var HEN_BASE_PATH   = './includes/payloads/HEN/';
-var DEFAULT_HEN     = "GoldHEN";
+var DEFAULT_HEN     = 'GoldHEN';
+var AUTO_JB_MIGRATION_KEY = 'pallGoldHENAutoJbMigration';
+var AUTO_JB_MIGRATION_VERSION = 'build4';
+
+function getGoldHENDefaultForFirmware(firmware) {
+    var fw = parseFloat(firmware || getPs4FwVersion());
+    // The 473-507 offline manifest contains only b18.13 and b18.12.
+    // b18.13 is the newest GoldHEN payload actually available in that cache.
+    if (!isNaN(fw) && fw >= 5.05 && fw <= 5.07) return 'GHv2.4b18.13';
+    return GOLDHEN_DEFAULT;
+}
+
+function isGoldHENFirmwareSupported(firmware) {
+    var fwVersion = firmware || getPs4FwVersion();
+    var fw = parseFloat(fwVersion);
+    if (isNaN(fw) || fw < 5.05 || fw > 14.05) return false;
+    return isFirmwareSupported(fw) && hasFirmwareCachePage(fwVersion);
+}
+
+function applyAutoJbPreferenceMigration() {
+    var fwVersion = getPs4FwVersion();
+    var fw = parseFloat(fwVersion);
+    if (!isPS4Console() || isNaN(fw) || !isFirmwareSupported(fw) || !hasFirmwareCachePage(fwVersion)) return;
+
+    // Turn Auto-Jailbreak on once for existing users as well as new users.
+    // Users can still turn it off later from settings.
+    if (storage.getString(AUTO_JB_MIGRATION_KEY, '') !== AUTO_JB_MIGRATION_VERSION) {
+        storage.set('autoJb', true);
+        storage.session.set('autoJb', true);
+        storage.set(AUTO_JB_MIGRATION_KEY, AUTO_JB_MIGRATION_VERSION);
+    }
+}
 
 function GoldHEN() {
-    var version = storage.getString('GHVer', GOLDHEN_DEFAULT);
+    var fwVersion = getPs4FwVersion();
+    var version = storage.getString('GHVer', getGoldHENDefaultForFirmware(fwVersion));
+    if (!GOLDHEN_VERSIONS[version] || (isPS4Console() && !isGoldHENVersionAllowed(version))) {
+        version = getGoldHENDefaultForFirmware(fwVersion);
+    }
     var filename = GOLDHEN_VERSIONS[version] || GOLDHEN_VERSIONS[GOLDHEN_DEFAULT];
     storage.session.set('payload_path', HEN_BASE_PATH + filename);
 }
 
 function PS4HEN() {
-    var PS4HENFile = "";
-    if (getPs4FwVersion() == 4.74) PS4HENFile = "PS4HEN-474.bin";
-    else if (getPs4FwVersion() == 4.55) PS4HENFile = "PS4HEN-455.bin";
-    else PS4HENFile = "PS4HEN.bin"; 
+    var PS4HENFile = '';
+    if (getPs4FwVersion() == 4.74) PS4HENFile = 'PS4HEN-474.bin';
+    else if (getPs4FwVersion() == 4.55) PS4HENFile = 'PS4HEN-455.bin';
+    else PS4HENFile = 'PS4HEN.bin';
 
     storage.session.set('payload_path', HEN_BASE_PATH + PS4HENFile);
 }
@@ -33,7 +68,7 @@ function nexHEN() {
 function chooseHEN() {
     if (user.currentJbFlavor === 'PS4HEN') {
         PS4HEN();
-    } else if (user.currentJbFlavor === 'nexHEN'){
+    } else if (user.currentJbFlavor === 'nexHEN') {
         nexHEN();
     } else {
         GoldHEN();
@@ -41,52 +76,61 @@ function chooseHEN() {
 }
 
 function setGoldHENVer(value) {
-    // Run centralized check
-    if (!isGoldHENVersionAllowed(value)) {
+    var firmwareDefault = getGoldHENDefaultForFirmware(getPs4FwVersion());
+    if (!GOLDHEN_VERSIONS[value] || !isGoldHENVersionAllowed(value)) {
         alert(window.lang.unsupportedFirmware + user.ps4Fw);
-        value = GOLDHEN_DEFAULT;
-        // reset to latest version if firmware doesn't support older GoldHEN versions
-        var goldHenRadio = document.querySelector('input[name="goldhen"][value="' + GOLDHEN_DEFAULT + '"]');
+        value = firmwareDefault;
+        var goldHenRadio = document.querySelector('input[name="goldhen"][value="' + firmwareDefault + '"]');
         if (goldHenRadio) goldHenRadio.checked = true;
-    }
-    if (!GOLDHEN_VERSIONS[value]) {
-        value = GOLDHEN_DEFAULT;
     }
     storage.set('GHVer', value);
 }
 
 function loadGoldHENVer() {
-    var goldHenVer = storage.getString('GHVer', GOLDHEN_DEFAULT);
-    // Fall back to default if stored value is no longer valid
-    if (!GOLDHEN_VERSIONS[goldHenVer]) goldHenVer = GOLDHEN_DEFAULT;
+    var fwVersion = getPs4FwVersion();
+    var goldHenVer = storage.getString('GHVer', getGoldHENDefaultForFirmware(fwVersion));
+
+    // On supported GoldHEN firmware, always use the newest version present in that firmware's offline cache.
+    if (isGoldHENFirmwareSupported(fwVersion)) {
+        goldHenVer = getGoldHENDefaultForFirmware(fwVersion);
+        storage.set('GHVer', goldHenVer);
+    } else if (!GOLDHEN_VERSIONS[goldHenVer]) {
+        goldHenVer = getGoldHENDefaultForFirmware(fwVersion);
+    }
+
     var goldHenRadio = document.querySelector('input[name="goldhen"][value="' + goldHenVer + '"]');
     if (goldHenRadio) goldHenRadio.checked = true;
 }
 
 function isGoldHENVersionAllowed(version) {
-    var fw = getPs4FwVersion();
+    var fw = parseFloat(getPs4FwVersion());
+    if (isNaN(fw)) return !!GOLDHEN_VERSIONS[version];
+    if (fw < 5.05 || fw > 14.05) return false;
+
+    // The 473-507 manifest only includes these two GoldHEN files.
+    if (fw >= 5.05 && fw <= 5.07) {
+        return version === 'GHv2.4b18.13' || version === 'GHv2.4b18.12';
+    }
 
     if (fw >= 14.05) {
         return version === GOLDHEN_DEFAULT || version === 'GHv2.4b18.13' || version === 'GHv2.4b18.14' || version === 'GHv2.4b19';
     }
 
-    // Firmware > 13.00: Only default and v18.12 are allowed
+    // Firmware > 13.00: use only the versions included for this firmware family.
     if (fw > 13.00) {
         return version === GOLDHEN_DEFAULT || version === 'GHv2.4b18.12' || version === 'GHv2.4b18.13' || version === 'GHv2.4b18.14' || version === 'GHv2.4b19';
     }
 
-    // 6.xx support (not 6.72) starts at goldhen_v2.4b19.bin
-    if (fw >= 6.00 && fw <= 6.70){
+    // 6.00–6.70 support starts at GoldHEN b19; b19.3 is also bundled for this range.
+    if (fw >= 6.00 && fw <= 6.70) {
         return version === GOLDHEN_DEFAULT || version === 'GHv2.4b19';
     }
 
-    // Default fallback for supported lower firmwares
-    return true;
+    return !!GOLDHEN_VERSIONS[version];
 }
 
 function saveJbFlavor(name, value) {
     storage.set('jailbreakFlavor', value);
-    // Sync the other radio button
     var otherName = (name === 'hen') ? 'hen2' : 'hen';
     var otherHenRadio = document.querySelector('input[name="' + otherName + '"][value="' + value + '"]');
     if (otherHenRadio) otherHenRadio.checked = true;
@@ -95,30 +139,35 @@ function saveJbFlavor(name, value) {
 }
 
 function loadJbFlavor() {
+    applyAutoJbPreferenceMigration();
+
     var flavor = user.currentJbFlavor || DEFAULT_HEN;
-    var henRadio  = document.querySelector('input[name="hen"][value="' + flavor + '"]');
+    if (isGoldHENFirmwareSupported(getPs4FwVersion())) {
+        // Override any older saved HEN choice on firmware where GoldHEN and its cache are available.
+        flavor = 'GoldHEN';
+        user.currentJbFlavor = flavor;
+        storage.set('jailbreakFlavor', flavor);
+    }
+
+    var henRadio = document.querySelector('input[name="hen"][value="' + flavor + '"]');
     var hen2Radio = document.querySelector('input[name="hen2"][value="' + flavor + '"]');
-    if (henRadio)  henRadio.checked  = true;
+    if (henRadio) henRadio.checked = true;
     if (hen2Radio) hen2Radio.checked = true;
 }
 
-// Show or hide HEN radio buttons based on firmware support
+// Show or hide HEN radio buttons based on firmware support.
 function updateHenFlavorVisibility(fwVersion) {
     var fwNum = parseFloat(fwVersion);
     if (isNaN(fwNum)) return;
     var hideGoldHEN = (fwNum > 14.05 || fwNum < 5.05) ? true : false;
-    
     var hidenexHEN = (fwNum > 14.05 || fwNum < 4.74) ? true : false;
-
     var hidePS4HEN = (fwNum > 14.05 && fwNum != 4.55 && fwNum != 4.74) ? true : false;
 
     var goldHenInputInitial = document.getElementById('goldhen-label-initial');
     var goldHenInputExploit = document.getElementById('goldhen-label-exploit');
     var goldHenVersionSelector = document.getElementById('chooseGoldHEN');
-
     var nexHENInputInitial = document.getElementById('nexHEN-label-initial');
     var nexHENInputExploit = document.getElementById('nexHEN-label-exploit');
-
     var PS4HENInputInitial = document.getElementById('PS4HEN-label-initial');
     var PS4HENInputExploit = document.getElementById('PS4HEN-label-exploit');
 
@@ -131,16 +180,13 @@ function updateHenFlavorVisibility(fwVersion) {
         var henInputs = document.querySelectorAll(
             'input[name="hen"][value="PS4HEN"], input[name="hen2"][value="PS4HEN"]'
         );
-        for (var i = 0; i < henInputs.length; i++) {
-            henInputs[i].checked = true;
-        }
+        for (var i = 0; i < henInputs.length; i++) henInputs[i].checked = true;
         user.currentJbFlavor = 'PS4HEN';
         storage.set('jailbreakFlavor', 'PS4HEN');
     }
 
     toggleVisibility(nexHENInputInitial.id, !hidenexHEN);
     toggleVisibility(nexHENInputExploit.id, !hidenexHEN);
-
     toggleVisibility(PS4HENInputInitial.id, !hidePS4HEN);
     toggleVisibility(PS4HENInputExploit.id, !hidePS4HEN);
 }
