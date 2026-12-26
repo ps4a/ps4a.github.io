@@ -263,11 +263,18 @@ function getChainLabel(chainId) {
 }
 
 var PALL_CACHE_REVISION = 'pall-2026-12-25-build8';
+var PALL_CACHE_FIRMWARE_REVISIONS = {
+    '14.05': 'pall-2026-12-26-1405-source1'
+};
+
+function getPallCacheRevision(fwVersion) {
+    return PALL_CACHE_FIRMWARE_REVISIONS[fwVersion] || PALL_CACHE_REVISION;
+}
 
 function isFirmwareCacheReady(fwVersion) {
     if (!fwVersion) return false;
     try {
-        return localStorage.getItem('pallCacheReady:' + fwVersion) === PALL_CACHE_REVISION;
+        return localStorage.getItem('pallCacheReady:' + fwVersion) === getPallCacheRevision(fwVersion);
     } catch (e) {
         return false;
     }
@@ -276,7 +283,7 @@ function isFirmwareCacheReady(fwVersion) {
 function markFirmwareCacheReady(fwVersion) {
     if (!fwVersion) return false;
     try {
-        localStorage.setItem('pallCacheReady:' + fwVersion, PALL_CACHE_REVISION);
+        localStorage.setItem('pallCacheReady:' + fwVersion, getPallCacheRevision(fwVersion));
         return true;
     } catch (e) {
         return false;
