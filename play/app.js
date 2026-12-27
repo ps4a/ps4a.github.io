@@ -105,7 +105,7 @@
   function addToCart(id, category) {
     if (inCart(id, category)) return 0;
     var g = byId(id, category); if (!g) return 0;
-    cart.push({ id: g.id, category: category || cur, title: g.title, titleEn: g.titleEn || "", plat: g.plat === "PS4" ? "PS4" : "PS5", size: g.size || "", img: /^https?:/.test(String(g.img)) ? g.img : "" });
+    cart.push({ id: g.id, category: category || cur, title: g.title, titleEn: g.titleEn || "", plat: g.plat === "PS4" ? "PS4" : "PS5", size: g.size || "", img: /^(?:https?:\/\/|covers\/)/i.test(String(g.img)) ? g.img : "" });
     saveCart(); renderCart(); return 1;
   }
   function removeCart(id, category) {
@@ -300,9 +300,14 @@
     $("hsub").innerHTML = TABS[t].sub;
     cur = t;
     if (loaded[t]) { DATA = window[TABS[t].varName] || []; start(); return; }
-    if (loading[t]) return;
+    DATA = []; state.list = []; state.q = ""; state.genre = ""; state.shown = PAGE;
+    qEl.value = ""; qEl.parentNode.className = "srch";
+    $("chips").innerHTML = ""; $("chips").style.display = "none";
     $("grid").innerHTML = "";
+    $("n").innerHTML = "0"; $("moreBox").style.display = "none";
     $("viewed").innerHTML = "جارٍ التحميل...";
+    $("empty").hidden = true;
+    if (loading[t]) return;
     loading[t] = 1;
     var s = document.createElement("script");
     s.src = TABS[t].file;
