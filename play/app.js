@@ -271,7 +271,9 @@
     if (!dialog) return;
     if (e.key === "Escape" || e.keyCode === 27) { if (modalOpen) closeModal(); else closeCart(); return; }
     if (e.key !== "Tab" && e.keyCode !== 9) return;
-    var focusables = dialog.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])");
+    var candidates = dialog.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])");
+    var focusables = [];
+    for (var i = 0; i < candidates.length; i++) if (candidates[i].getClientRects().length) focusables.push(candidates[i]);
     if (!focusables.length) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; dialog.focus(); return; }
     var first = focusables[0], last = focusables[focusables.length - 1], active = document.activeElement;
     if (!dialog.contains(active)) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; (e.shiftKey ? last : first).focus(); }
