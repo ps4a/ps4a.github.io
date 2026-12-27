@@ -2,9 +2,9 @@
 :root{--bg:#0a1440;--pink:#ff007f;--cyan:#00d4ff;--gold:#ffcc00;--text:#fff;--muted:#8fa0b5}
 html,body{overflow-x:hidden}
 body{font-family:'Tajawal',Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh;background-color:#0a1030;
- background-image:radial-gradient(circle at 20% 10%,#14276e 0,rgba(20,39,110,0) 45%),radial-gradient(circle at 90% 70%,#2a1060 0,rgba(42,16,96,0) 40%),linear-gradient(160deg,#0b1746,#070d2a 60%,#0a0f33);background-attachment:fixed}
+ background-image:radial-gradient(circle at 20% 10%,#14276e 0,rgba(20,39,110,0) 45%),radial-gradient(circle at 90% 70%,#2a1060 0,rgba(42,16,96,0) 40%),linear-gradient(160deg,#0b1746,#070d2a 60%,#0a0f33);background-attachment:scroll}
 body.locked{overflow:hidden}
-body:before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;opacity:.5;
+body:before{content:'';display:none;position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;opacity:.5;
  background-image:
   radial-gradient(circle at 6% 12%,rgba(255,0,127,0) 34px,rgba(255,0,127,.55) 35px,rgba(255,0,127,0) 38px),
   radial-gradient(circle at 50% 38%,rgba(0,212,255,0) 30px,rgba(0,212,255,.5) 31px,rgba(0,212,255,0) 34px),
@@ -13,7 +13,7 @@ body:before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;pointer-even
   radial-gradient(circle at 75% 92%,rgba(0,212,255,0) 32px,rgba(0,212,255,.45) 33px,rgba(0,212,255,0) 36px),
   radial-gradient(circle at 97% 55%,rgba(255,0,127,0) 26px,rgba(255,0,127,.5) 27px,rgba(255,0,127,0) 30px),
   radial-gradient(circle at 3% 92%,rgba(0,255,157,0) 30px,rgba(0,255,157,.35) 31px,rgba(0,255,157,0) 34px);
- background-size:520px 520px;background-attachment:fixed}
+ background-size:520px 520px;background-attachment:scroll}
 .hdr,.wrap,.about,.footer{position:relative;z-index:1}
 .hdr{text-align:center;padding-top:20px}
 .logo-container{display:inline-block;text-align:center}

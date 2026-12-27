@@ -45,9 +45,9 @@
     return '<article class="gc">' +
       '<a class="gc-link" href="#" data-id="' + esc(g.id) + '" data-category="' + esc(category) + '">' +
       '<div class="bar">' + logo + "</div>" +
-      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' + badge + "</div>" +
+      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' + badge + "</div>" +
       '<div class="bd"><div class="tt">' + esc(g.title) + '</div><div class="mt">' + meta.join("") + "</div></div></a>" +
-      '<button class="add" type="button" data-add="' + esc(g.id) + '" data-category="' + esc(category) + '" aria-label="إضافة ' + esc(g.title) + ' إلى السلة">+</button></article>';
+      '<button class="add' + (inCart(g.id, category) ? " on" : "") + '" type="button" data-add="' + esc(g.id) + '" data-category="' + esc(category) + '" aria-label="إضافة ' + esc(g.title) + ' إلى السلة">+</button></article>';
   }
 
   /* ===== cart ===== */
@@ -173,6 +173,20 @@
     if (window.syncAdds) syncAdds();
   }
 
+  function showMore() {
+    var list = state.list, start = Math.min(state.shown, list.length);
+    if (start >= list.length) return;
+    state.shown = Math.min(state.shown + PAGE * 2, list.length);
+    var end = state.shown, out = [];
+    for (var j = start; j < end; j++) out.push(cardHTML(list[j]));
+    var holder = document.createElement("div"), fragment = document.createDocumentFragment();
+    holder.innerHTML = out.join("");
+    while (holder.firstChild) fragment.appendChild(holder.firstChild);
+    $("grid").appendChild(fragment);
+    $("moreBox").style.display = end < list.length ? "block" : "none";
+    $("viewed").innerHTML = "معروض: " + end + " من " + list.length;
+  }
+
   /* modal */
   var modal = $("modal");
   function byId(id, category) {
@@ -261,7 +275,7 @@
   };
   $("qclr").onclick = function () { qEl.value = ""; qEl.parentNode.className = "srch"; state.q = ""; state.shown = PAGE; render(); qEl.focus(); };
   $("sort").onchange = function () { state.sort = this.value; state.shown = PAGE; render(); };
-  $("more").onclick = function () { state.shown += PAGE * 2; render(); };
+  $("more").onclick = showMore;
 
   /* cart events */
   $("cfab").onclick = function (e) { if (e.preventDefault) e.preventDefault(); openCart(); };
