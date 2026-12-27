@@ -18,6 +18,14 @@
   }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function lower(s) { return String(s || "").toLowerCase(); }
+  function normalizeSearch(s) {
+    return lower(s)
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/ء/g, "").replace(/[ىی]/g, "ي").replace(/ة/g, "ه")
+      .replace(/ک/g, "ك").replace(/ـ/g, "")
+      .replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
   function firstGenre(g) { var s = String(g.genre || "").split(/[،,]/)[0]; return s ? s.trim() : ""; }
   window.FALLBACK_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#101a3a"/><text x="150" y="205" fill="#8fa0b5" font-family="Arial" font-size="22" text-anchor="middle">PS</text></svg>');
   window.fallbackFor = function (t) {
@@ -84,8 +92,17 @@
     for (var j = 0; j < cart.length; j++) s += (j + 1) + ". " + itemText(cart[j]) + "\n";
     return s + "العدد: " + cart.length;
   }
-  function openCart() { $("cdrawer").className = "cdrawer open"; $("cdrawer").setAttribute("aria-hidden", "false"); document.body.className = "locked"; }
-  function closeCart() { $("cdrawer").className = "cdrawer"; $("cdrawer").setAttribute("aria-hidden", "true"); document.body.className = ""; }
+  var cartReturnFocus = null;
+  function openCart() {
+    if ($("cdrawer").className.indexOf("open") < 0) cartReturnFocus = document.activeElement;
+    $("cdrawer").className = "cdrawer open"; $("cdrawer").setAttribute("aria-hidden", "false"); document.body.className = "locked";
+    $("cpanel").focus();
+  }
+  function closeCart() {
+    $("cdrawer").className = "cdrawer"; $("cdrawer").setAttribute("aria-hidden", "true"); document.body.className = "";
+    var returnTo = cartReturnFocus; cartReturnFocus = null;
+    if (returnTo && returnTo.focus) returnTo.focus();
+  }
   function renderCart() {
     var out = [], j;
     for (j = 0; j < cart.length; j++) {
@@ -144,7 +161,7 @@
     for (var j = 0; j < DATA.length; j++) {
       var g = DATA[j];
       if (state.genre && firstGenre(g) !== state.genre) continue;
-      if (q && (lower(g.title) + " " + lower(g.titleEn)).indexOf(q) < 0) continue;
+      if (q && (normalizeSearch(g.title) + " " + normalizeSearch(g.titleEn)).indexOf(q) < 0) continue;
       list.push(g);
     }
     var s = state.sort, gi = list.length;
@@ -188,7 +205,7 @@
   }
 
   /* modal */
-  var modal = $("modal");
+  var modal = $("modal"), modalReturnFocus = null;
   function byId(id, category) {
     var source = category && TABS[category] ? (window[TABS[category].varName] || []) : DATA;
     for (var j = 0; j < source.length; j++) if (String(source[j].id) === String(id)) return source[j];
@@ -207,11 +224,12 @@
   function row(label, val, raw) { return val ? '<div class="ir"><span class="il">' + label + '</span><span class="iv">' + esc(raw ? val : shortNames(val)) + "</span></div>" : ""; }
   function openModal(id, category) {
     var g = byId(id, category); if (!g) return;
+    if (modal.className.indexOf("open") < 0) modalReturnFocus = document.activeElement;
     var badge = g.plat === "PS4" ? '<span class="plat">PS4</span>' : (g.legacy ? '<span class="lg">PS4 تعمل على PS5</span>' : '<span class="plat">PS5</span>');
     if (g.ar && g.plat !== "PS4") badge = '<span class="ar">معربة</span>' + badge;
     $("mbody").innerHTML =
       '<div class="mcover"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' + badge + "</div>" +
-      '<div class="minfo"><h3 dir="auto">' + esc(g.title) + "</h3>" +
+      '<div class="minfo"><h3 id="modalTitle" dir="auto">' + esc(g.title) + "</h3>" +
       (g.titleEn ? '<p class="ten" dir="ltr">' + esc(g.titleEn) + "</p>" : "") +
       row("الحجم", g.size) + row("النوع", g.genre, 1) + row("لغة الشاشة", g.lang, 1) + row("نوع الترجمة", g.tr, 1) +
       row("المطور", g.dev) + row("الناشر", g.pub) + row("سنة الإصدار", g.rel || g.year, 1) + row("اللاعبون", g.players, 1) +
@@ -220,6 +238,7 @@
     modal.className = "modal open";
     modal.setAttribute("aria-hidden", "false");
     document.body.className = "locked";
+    $("mcard").focus();
     $("wo").href = "https://wa.me/9647749932347?text=" + encodeURIComponent("مرحباً، أريد لعبة: " + g.title + (g.titleEn && g.titleEn !== g.title ? " (" + g.titleEn + ")" : ""));
     var cab = $("cab");
     var setCab = function () { cab.innerHTML = inCart(g.id, category) ? "في السلة ✓ (اضغط للإزالة)" : "أضف إلى السلة"; cab.className = inCart(g.id, category) ? "abtn addB on" : "abtn addB"; };
@@ -237,10 +256,28 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb();
     };
   }
-  function closeModal() { modal.className = "modal"; modal.setAttribute("aria-hidden", "true"); document.body.className = ""; }
+  function closeModal() {
+    modal.className = "modal"; modal.setAttribute("aria-hidden", "true"); document.body.className = "";
+    var returnTo = modalReturnFocus; modalReturnFocus = null;
+    if (returnTo && returnTo.focus) returnTo.focus();
+  }
   $("mclose").onclick = closeModal;
   $("mback").onclick = closeModal;
-  document.onkeydown = function (e) { if ((e || window.event).keyCode === 27) closeModal(); };
+  document.onkeydown = function (e) {
+    e = e || window.event;
+    var modalOpen = modal.className.indexOf("open") >= 0;
+    var drawer = $("cdrawer"), drawerOpen = drawer.className.indexOf("open") >= 0;
+    var dialog = modalOpen ? $("mcard") : (drawerOpen ? $("cpanel") : null);
+    if (!dialog) return;
+    if (e.key === "Escape" || e.keyCode === 27) { if (modalOpen) closeModal(); else closeCart(); return; }
+    if (e.key !== "Tab" && e.keyCode !== 9) return;
+    var focusables = dialog.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])");
+    if (!focusables.length) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; dialog.focus(); return; }
+    var first = focusables[0], last = focusables[focusables.length - 1], active = document.activeElement;
+    if (!dialog.contains(active)) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && (active === first || active === dialog)) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; last.focus(); }
+    else if (!e.shiftKey && active === last) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; first.focus(); }
+  };
 
   /* events */
   $("grid").onclick = function (e) {
@@ -269,7 +306,7 @@
   };
   var qEl = $("q");
   qEl.oninput = function () {
-    state.q = lower(qEl.value).replace(/^\s+|\s+$/g, "");
+    state.q = normalizeSearch(qEl.value);
     qEl.parentNode.className = state.q ? "srch has" : "srch";
     state.shown = PAGE; render();
   };
@@ -288,7 +325,6 @@
   $("cclr").onclick = function () { cart = []; saveCart(); renderCart(); toast("تم تفريغ السلة"); };
   $("ccopy").onclick = function () { if (cart.length) copyText(cartMsg(), this); };
   $("csend").onclick = function (e) { if (!cart.length) { if (e && e.preventDefault) e.preventDefault(); return; } };
-  document.addEventListener("keydown", function (e) { if (e.keyCode === 27) closeCart(); });
   renderCart();
 
   /* tabs */
