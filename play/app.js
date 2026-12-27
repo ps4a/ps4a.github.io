@@ -7,7 +7,7 @@
     ps5:   { file: "data_ps5.js?v=10",   varName: "DATA_PS5",   title: "ألعاب PS5",         sub: "ألعاب PlayStation 5 (غير معربة)" },
     ps4:   { file: "data_ps4.js?v=10",   varName: "DATA_PS4",   title: "ألعاب PS4",         sub: "الألعاب المختارة ثم الأكثر تنزيلاً" }
   };
-  var cur = "", DATA = [], loaded = {};
+  var cur = "", DATA = [], loaded = {}, loading = {};
   var state = { q: "", genre: "", sort: "dl", shown: PAGE, list: [] };
 
   function $(id) { return document.getElementById(id); }
@@ -32,7 +32,7 @@
   var PS4LOGO = '<svg viewBox="0 0 260 60" class="pslogo" aria-hidden="true"><g fill="#0a0f1e" transform="translate(10,10) scale(.9)"><path d="M22 4 38 34H6z"/><circle cx="70" cy="19" r="15" fill="none" stroke="#0a0f1e" stroke-width="5"/><path d="M100 4l26 30M126 4l-26 30" stroke="#0a0f1e" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="150" y="4" width="28" height="28" rx="2"/></g><text x="185" y="50" font-family="Tajawal,Arial,sans-serif" font-weight="900" font-size="44" fill="#0a0f1e" letter-spacing="-1">PS4</text></svg>';
 
   function cardHTML(g) {
-    var meta = [], badge, logo = PS5LOGO;
+    var meta = [], badge, logo = PS5LOGO, category = cur;
     if (g.size) meta.push("<span>" + SVG_SZ + esc(g.size) + "</span>");
     var gr = firstGenre(g);
     if (gr) meta.push('<span class="gn">' + esc(gr) + "</span>");
@@ -42,21 +42,41 @@
     else if (g.legacy) badge = '<span class="lg">PS4 تعمل على PS5</span>';
     else if (g.ar) badge = '<span class="ar">معربة</span><span class="plat">PS5</span>';
     else badge = '<span class="plat">PS5</span>';
-    return '<a class="gc" href="#" data-id="' + g.id + '">' +
+    return '<article class="gc">' +
+      '<a class="gc-link" href="#" data-id="' + esc(g.id) + '" data-category="' + esc(category) + '">' +
       '<div class="bar">' + logo + "</div>" +
-      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' + badge + '<span class="add" data-add="' + g.id + '" role="button" aria-label="إضافة إلى السلة">+</span></div>' +
-      '<div class="bd"><div class="tt">' + esc(g.title) + '</div><div class="mt">' + meta.join("") + "</div></div></a>";
+      '<div class="cv"><img src="' + esc(g.img) + '" alt="' + esc(g.title) + '" width="300" height="400" loading="lazy" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' + badge + "</div>" +
+      '<div class="bd"><div class="tt">' + esc(g.title) + '</div><div class="mt">' + meta.join("") + "</div></div></a>" +
+      '<button class="add" type="button" data-add="' + esc(g.id) + '" data-category="' + esc(category) + '" aria-label="إضافة ' + esc(g.title) + ' إلى السلة">+</button></article>';
   }
 
   /* ===== cart ===== */
   var KEY = "bsm_cart_v1", cart = [];
-  function loadCart() { try { cart = JSON.parse(window.localStorage.getItem(KEY) || "[]") || []; } catch (e) { cart = []; } }
+  function loadCart() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(KEY) || "[]"), changed = false;
+      if (Object.prototype.toString.call(saved) !== "[object Array]") { cart = []; return; }
+      cart = [];
+      for (var j = 0; j < saved.length; j++) {
+        var item = saved[j];
+        if (!item || typeof item !== "object" || item.id == null) { changed = true; continue; }
+        if (!item.category) { item.category = "legacy"; changed = true; }
+        cart.push(item);
+      }
+      if (changed) saveCart();
+    } catch (e) { cart = []; }
+  }
   function saveCart() { try { window.localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
-  function inCart(id) { for (var j = 0; j < cart.length; j++) if (String(cart[j].id) === String(id)) return 1; return 0; }
+  function cartKey(id, category) { return String(category || "legacy") + ":" + String(id); }
+  function inCart(id, category) {
+    var key = cartKey(id, category);
+    for (var j = 0; j < cart.length; j++) if (cartKey(cart[j].id, cart[j].category) === key) return 1;
+    return 0;
+  }
   function cartCount() { return cart.length; }
   function syncAdds() {
     var els = document.getElementsByClassName("add");
-    for (var j = 0; j < els.length; j++) els[j].className = inCart(els[j].getAttribute("data-add")) ? "add on" : "add";
+    for (var j = 0; j < els.length; j++) els[j].className = inCart(els[j].getAttribute("data-add"), els[j].getAttribute("data-category")) ? "add on" : "add";
   }
   function itemText(it) { return it.title + (it.titleEn && it.titleEn !== it.title ? " (" + it.titleEn + ")" : "") + " - " + it.plat; }
   function cartMsg() {
@@ -72,7 +92,7 @@
       var it = cart[j];
       out.push('<div class="ci"><img src="' + esc(it.img || "") + '" alt="" onerror="this.onerror=null;this.src=window.fallbackFor(this.alt)">' +
         '<div class="ct"><div dir="auto">' + esc(it.title) + '</div><small>' + esc(it.plat) + (it.size ? " · " + esc(it.size) : "") + '</small></div>' +
-        '<button type="button" class="rm" data-rm="' + esc(it.id) + '" aria-label="إزالة">×</button></div>');
+        '<button type="button" class="rm" data-rm="' + esc(it.id) + '" data-category="' + esc(it.category || "legacy") + '" aria-label="إزالة">×</button></div>');
     }
     $("clist").innerHTML = out.join("");
     $("cempty").style.display = cart.length ? "none" : "block";
@@ -82,14 +102,15 @@
     if (cart.length) $("csend").href = "https://wa.me/9647749932347?text=" + encodeURIComponent(cartMsg());
     syncAdds();
   }
-  function addToCart(id) {
-    if (inCart(id)) return 0;
-    var g = byId(id); if (!g) return 0;
-    cart.push({ id: g.id, title: g.title, titleEn: g.titleEn || "", plat: g.plat === "PS4" ? "PS4" : "PS5", size: g.size || "", img: /^https?:/.test(String(g.img)) ? g.img : "" });
+  function addToCart(id, category) {
+    if (inCart(id, category)) return 0;
+    var g = byId(id, category); if (!g) return 0;
+    cart.push({ id: g.id, category: category || cur, title: g.title, titleEn: g.titleEn || "", plat: g.plat === "PS4" ? "PS4" : "PS5", size: g.size || "", img: /^https?:/.test(String(g.img)) ? g.img : "" });
     saveCart(); renderCart(); return 1;
   }
-  function removeCart(id) {
-    for (var j = 0; j < cart.length; j++) if (String(cart[j].id) === String(id)) { cart.splice(j, 1); break; }
+  function removeCart(id, category) {
+    var key = cartKey(id, category);
+    for (var j = 0; j < cart.length; j++) if (cartKey(cart[j].id, cart[j].category) === key) { cart.splice(j, 1); break; }
     saveCart(); renderCart();
   }
   function toast(t) {
@@ -154,7 +175,11 @@
 
   /* modal */
   var modal = $("modal");
-  function byId(id) { for (var j = 0; j < DATA.length; j++) if (String(DATA[j].id) === String(id)) return DATA[j]; return null; }
+  function byId(id, category) {
+    var source = category && TABS[category] ? (window[TABS[category].varName] || []) : DATA;
+    for (var j = 0; j < source.length; j++) if (String(source[j].id) === String(id)) return source[j];
+    return null;
+  }
   function shortNames(v) {
     if (!v) return "";
     var parts = String(v).split(/,\s*/), out = [], seen = {};
@@ -166,8 +191,8 @@
     return t.length > 60 ? t.substr(0, 57) + "..." : t;
   }
   function row(label, val, raw) { return val ? '<div class="ir"><span class="il">' + label + '</span><span class="iv">' + esc(raw ? val : shortNames(val)) + "</span></div>" : ""; }
-  function openModal(id) {
-    var g = byId(id); if (!g) return;
+  function openModal(id, category) {
+    var g = byId(id, category); if (!g) return;
     var badge = g.plat === "PS4" ? '<span class="plat">PS4</span>' : (g.legacy ? '<span class="lg">PS4 تعمل على PS5</span>' : '<span class="plat">PS5</span>');
     if (g.ar && g.plat !== "PS4") badge = '<span class="ar">معربة</span>' + badge;
     $("mbody").innerHTML =
@@ -183,11 +208,11 @@
     document.body.className = "locked";
     $("wo").href = "https://wa.me/9647749932347?text=" + encodeURIComponent("مرحباً، أريد لعبة: " + g.title + (g.titleEn && g.titleEn !== g.title ? " (" + g.titleEn + ")" : ""));
     var cab = $("cab");
-    var setCab = function () { cab.innerHTML = inCart(g.id) ? "في السلة ✓ (اضغط للإزالة)" : "أضف إلى السلة"; cab.className = inCart(g.id) ? "abtn addB on" : "abtn addB"; };
+    var setCab = function () { cab.innerHTML = inCart(g.id, category) ? "في السلة ✓ (اضغط للإزالة)" : "أضف إلى السلة"; cab.className = inCart(g.id, category) ? "abtn addB on" : "abtn addB"; };
     setCab();
     cab.onclick = function () {
-      if (inCart(g.id)) { removeCart(g.id); toast("تمت الإزالة من السلة"); }
-      else { addToCart(g.id); toast("تمت إضافة اللعبة إلى السلة"); }
+      if (inCart(g.id, category)) { removeCart(g.id, category); toast("تمت الإزالة من السلة"); }
+      else { addToCart(g.id, category); toast("تمت إضافة اللعبة إلى السلة"); }
       setCab();
     };
     var cp = $("cp");
@@ -211,12 +236,13 @@
     if (e.preventDefault) e.preventDefault(); else e.returnValue = false;
     if (t.getAttribute("data-add") !== null) {
       var aid = t.getAttribute("data-add");
-      if (inCart(aid)) { removeCart(aid); toast("تمت الإزالة من السلة"); }
-      else { addToCart(aid); toast("أُضيفت إلى السلة"); }
+      var category = t.getAttribute("data-category");
+      if (inCart(aid, category)) { removeCart(aid, category); toast("تمت الإزالة من السلة"); }
+      else { addToCart(aid, category); toast("أُضيفت إلى السلة"); }
       syncAdds();
       return;
     }
-    openModal(t.getAttribute("data-id"));
+    openModal(t.getAttribute("data-id"), t.getAttribute("data-category"));
   };
   $("chips").onclick = function (e) {
     var t = e.target;
@@ -243,11 +269,11 @@
   $("cback").onclick = closeCart;
   $("clist").onclick = function (e) {
     var t = e.target; while (t && t !== this && t.getAttribute("data-rm") === null) t = t.parentNode;
-    if (t && t !== this) { removeCart(t.getAttribute("data-rm")); toast("تمت الإزالة من السلة"); }
+    if (t && t !== this) { removeCart(t.getAttribute("data-rm"), t.getAttribute("data-category")); toast("تمت الإزالة من السلة"); }
   };
   $("cclr").onclick = function () { cart = []; saveCart(); renderCart(); toast("تم تفريغ السلة"); };
   $("ccopy").onclick = function () { if (cart.length) copyText(cartMsg(), this); };
-  $("csend").onclick = function () { if (!cart.length) { if (e && e.preventDefault) e.preventDefault(); return; } };
+  $("csend").onclick = function (e) { if (!cart.length) { if (e && e.preventDefault) e.preventDefault(); return; } };
   document.addEventListener("keydown", function (e) { if (e.keyCode === 27) closeCart(); });
   renderCart();
 
@@ -259,13 +285,23 @@
     $("htitle").innerHTML = TABS[t].title;
     $("hsub").innerHTML = TABS[t].sub;
     cur = t;
-    if (loaded[t]) { DATA = window[TABS[t].varName]; start(); return; }
+    if (loaded[t]) { DATA = window[TABS[t].varName] || []; start(); return; }
+    if (loading[t]) return;
     $("grid").innerHTML = "";
     $("viewed").innerHTML = "جارٍ التحميل...";
+    loading[t] = 1;
     var s = document.createElement("script");
     s.src = TABS[t].file;
-    s.onload = function () { loaded[t] = 1; DATA = window[TABS[t].varName] || []; start(); };
-    s.onerror = function () { $("viewed").innerHTML = ""; $("empty").hidden = false; $("empty").innerHTML = "تعذر تحميل الألعاب"; };
+    s.onload = function () {
+      loaded[t] = 1; loading[t] = 0;
+      if (t !== cur) return;
+      DATA = window[TABS[t].varName] || []; start();
+    };
+    s.onerror = function () {
+      loading[t] = 0;
+      if (t !== cur) return;
+      $("viewed").innerHTML = ""; $("empty").hidden = false; $("empty").innerHTML = "تعذر تحميل الألعاب";
+    };
     document.body.appendChild(s);
   }
   function start() {
